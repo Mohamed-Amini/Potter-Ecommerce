@@ -6,6 +6,7 @@ import { categoriesRoutes } from './routes/categories.route';
 import { productsRoutes } from './routes/products.route';
 import { errorHandler } from './plugins/error-handler';
 import { orderRequestRoute } from './routes/order-requests.route';
+import { startExpireOrdersJob } from './jobs/expire-orders.job';
 
 export const app = new Elysia()
   .use(errorHandler)
@@ -16,6 +17,8 @@ export const app = new Elysia()
   .use(productsRoutes)
   .use(orderRequestRoute)
   .listen(env.PORT);
+
+startExpireOrdersJob();
 
 const hostname = app.server?.hostname ?? 'localhost';
 const port = app.server?.port ?? env.PORT;
