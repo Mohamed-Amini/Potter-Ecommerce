@@ -1,7 +1,7 @@
 import { integer, pgEnum, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 const id = () => uuid('id').primaryKey().defaultRandom();
-const createdAt = () => timestamp('created_at').notNull().defaultNow();
+const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 
 export const categories = pgTable('categories', {
   id: id(),
@@ -48,13 +48,13 @@ export const orderRequests = pgTable('order_requests', {
   itemsTotalMinor: integer('items_total_minor').notNull(),
   agreedTotalMinor: integer('agreed_total_minor'),
   status: orderStatus('status').notNull().default('awaiting_payment'),
-  paidAt: timestamp('paid_at'),
-  expiredAt: timestamp('expired_at'),
-  shippedAt: timestamp('shipped_at'),
-  completedAt: timestamp('completed_at'),
-  cancelledAt: timestamp('cancelled_at'),
+  paidAt: timestamp('paid_at', { withTimezone: true }),
+  expiredAt: timestamp('expired_at', { withTimezone: true }),
+  shippedAt: timestamp('shipped_at', { withTimezone: true }),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
+  cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
   createdAt: createdAt(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const orderRequestItems = pgTable('order_request_items', {
