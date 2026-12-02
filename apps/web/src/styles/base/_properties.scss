@@ -1,0 +1,27 @@
+@use '../abstracts/tokens';
+
+@mixin -emit($prefix, $map) {
+  @each $name, $value in $map {
+    --#{$prefix}-#{$name}: #{$value};
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+
+    @include -emit('color', tokens.$colors);
+    @include -emit('font', tokens.$fonts);
+    @include -emit('font-size', tokens.$font-sizes);
+    @include -emit('space', tokens.$spacing);
+    @include -emit('radius', tokens.$radii);
+    @include -emit('shadow', tokens.$shadows);
+    @include -emit('z', tokens.$z-index);
+    @include -emit('duration', tokens.$durations);
+    @include -emit('container', tokens.$containers);
+  }
+
+  :root:lang(ru) {
+    @include -emit('font', tokens.$fonts-ru);
+  }
+}

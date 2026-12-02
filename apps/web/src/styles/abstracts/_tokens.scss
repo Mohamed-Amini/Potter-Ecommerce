@@ -1,19 +1,171 @@
-// Design tokens as SCSS maps — the single source of truth that both the
-// utility/mixin layer and the generated CSS custom properties (styles.scss)
-// read from. See ts-training/examples/scss-hacks.scss section 2.
-//
-// Placeholder palette (clay/terracotta, on-theme for a pottery marketplace)
-// — swap these for the real Pottery Market design tokens once available.
-
 @use 'sass:map';
 
+$colors: (
+  'bg': #e8e2d8,
+  'surface': #f5f1ea,
+  'surface-sunken': #ded7cb,
+  'surface-inverse': #2b2622,
+  'text': #43483c,
+  'text-muted': #5b6052,
+  'text-inverse': #fbf6ec,
+  'text-on-accent': #ffffff,
+  'accent': #8f2e14,
+  'accent-hover': #692008,
+  'border': rgba(111, 104, 92, 0.28),
+  'border-strong': rgba(84, 78, 68, 0.5),
+);
+
+$fonts: (
+  'head': (
+    'Benne',
+    Georgia,
+    serif,
+  ),
+  'body': (
+    'Figtree',
+    system-ui,
+    sans-serif,
+  ),
+  'logo': (
+    'Italianno',
+    cursive,
+  ),
+  'mono': (
+    ui-monospace,
+    Menlo,
+    Consolas,
+    monospace,
+  ),
+);
+
+$fonts-ru: (
+  'head': (
+    'Cormorant Garamond',
+    Georgia,
+    serif,
+  ),
+  'body': (
+    'Onest',
+    system-ui,
+    sans-serif,
+  ),
+);
+
+$font-sizes: (
+  '2xs': 0.6875rem,
+  'xs': 0.78125rem,
+  'sm': 0.8125rem,
+  'md': 0.875rem,
+  'base': 0.9375rem,
+  'lg': 1rem,
+  'xl': 1.125rem,
+  '2xl': 1.5rem,
+  'h3': clamp(1.25rem, 2.5vw, 2rem),
+  'h2': clamp(1.75rem, 3.6vw, 2.625rem),
+  'h1': clamp(1.875rem, 4vw, 3rem),
+  'display': clamp(1.875rem, 5.4vw, 4rem),
+  'code': clamp(2.125rem, 6vw, 3.25rem),
+);
+
+$text-styles: (
+  'display': (
+    'font': 'head',
+    'size': 'display',
+    'line-height': 1.1,
+  ),
+  'h1': (
+    'font': 'head',
+    'size': 'h1',
+    'line-height': 1.1,
+  ),
+  'h2': (
+    'font': 'head',
+    'size': 'h2',
+    'line-height': 1.1,
+  ),
+  'h3': (
+    'font': 'head',
+    'size': 'h3',
+    'line-height': 1.25,
+  ),
+  'h4': (
+    'font': 'head',
+    'size': 'xl',
+    'line-height': 1.25,
+  ),
+  'body': (
+    'font': 'body',
+    'size': 'base',
+    'line-height': 1.7,
+  ),
+  'small': (
+    'font': 'body',
+    'size': 'sm',
+    'line-height': 1.5,
+  ),
+  'eyebrow': (
+    'font': 'body',
+    'size': '2xs',
+    'line-height': 1.5,
+    'letter-spacing': 0.18em,
+    'text-transform': uppercase,
+    'color': 'text-muted',
+  ),
+  'order-code': (
+    'font': 'mono',
+    'size': 'code',
+    'line-height': 1,
+    'letter-spacing': 0.14em,
+  ),
+);
+
 $spacing: (
-  'xs': 4px,
-  'sm': 8px,
-  'md': 16px,
-  'lg': 24px,
-  'xl': 40px,
-  '2xl': 64px,
+  '2xs': 0.25rem,
+  'xs': 0.5rem,
+  'sm': 0.75rem,
+  'md': 1rem,
+  'lg': 1.5rem,
+  'xl': 2rem,
+  '2xl': 3rem,
+  '3xl': 4rem,
+  'gutter': clamp(1.25rem, 4vw, 3.5rem),
+  'section': clamp(2.75rem, 6vw, 5.5rem),
+  'grid-gap': clamp(1.75rem, 4vw, 3.5rem),
+);
+
+$radii: (
+  'sm': 0.625rem,
+  'md': 1rem,
+  'pill': 999px,
+);
+
+$shadows: (
+  'sm': 0 1px 2px rgba(43, 38, 34, 0.14),
+  'md': 0 3px 10px rgba(43, 38, 34, 0.16),
+  'popover': 0 18px 40px rgba(43, 38, 34, 0.22),
+  'float': 0 12px 30px rgba(43, 38, 34, 0.3),
+);
+
+$z-index: (
+  'raised': 10,
+  'header': 40,
+  'dropdown': 50,
+  'fab': 60,
+  'overlay': 70,
+  'panel': 80,
+  'toast': 90,
+  'skip-link': 100,
+);
+
+$durations: (
+  'fast': 0.15s,
+  'base': 0.2s,
+  'slow': 0.35s,
+);
+
+$containers: (
+  'max': 77.5rem,
+  'narrow': 47.5rem,
 );
 
 $breakpoints: (
@@ -22,21 +174,3 @@ $breakpoints: (
   'lg': 1024px,
   'xl': 1280px,
 );
-
-$color-brand: #b5602b; // clay/terracotta
-$color-brand-dark: #8a4620;
-$color-surface-light: #fffaf5;
-$color-surface-dark: #201a16;
-$color-text-light: #26201c;
-$color-text-dark: #f2e9e2;
-$color-danger: #c0392b;
-
-$font-family-base: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-$font-family-display: 'Fraunces', Georgia, serif;
-
-@function spacing($key) {
-  @if not map.has-key($spacing, $key) {
-    @error "Unknown spacing key: #{$key}. Valid keys: #{map.keys($spacing)}.";
-  }
-  @return map.get($spacing, $key);
-}
