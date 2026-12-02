@@ -15,6 +15,6 @@ describe('unknown route', () => {
     const response = await app.handle(new Request('http://localhost/nope'));
 
     expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({ code: 'NOT_FOUND', message: 'ROUTE NOT FOUND' });
+    expect(await response.json()).toEqual({ code: 'NOT_FOUND', message: 'Route not found.' });
   });
 });
