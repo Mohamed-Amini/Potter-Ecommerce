@@ -1,6 +1,6 @@
 import { Elysia } from 'elysia';
 import { AppError } from '../errors';
-import { conflictingField, isForeignKeyViolation, isUniqueViolation } from '../utils/Errors.util';
+import { conflictingField, isForeignKeyViolation, isUniqueViolation } from '../utils/pg-errors';
 import type { ApiError } from '@pottery/shared';
 
 
