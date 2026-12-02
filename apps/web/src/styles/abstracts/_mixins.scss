@@ -122,6 +122,7 @@
 
 @mixin button-outline {
   @include -button;
+  background: transparent;
   border-color: color('accent');
   color: color('accent');
 
