@@ -1,0 +1,61 @@
+@use 'sass:map';
+@use 'sass:math';
+@use 'tokens';
+
+@function -check($map, $key, $what) {
+  @if not map.has-key($map, $key) {
+    @error 'Unknown #{$what} "#{$key}". Valid names: #{map.keys($map)}';
+  }
+  @return $key;
+}
+
+@function rem($px) {
+  @if math.unit($px) != 'px' {
+    @error 'rem() takes a px value, like rem(14px)';
+  }
+  @return math.div(math.div($px, 1px), 16) * 1rem;
+}
+
+@function color($role) {
+  @return var(--color-#{-check(tokens.$colors, $role, 'colour')});
+}
+
+@function color-alpha($role, $percent) {
+  @return color-mix(in srgb, #{color($role)} #{$percent}, transparent);
+}
+
+@function font($key) {
+  @return var(--font-#{-check(tokens.$fonts, $key, 'font')});
+}
+
+@function font-size($key) {
+  @return var(--font-size-#{-check(tokens.$font-sizes, $key, 'font size')});
+}
+
+@function space($key) {
+  @return var(--space-#{-check(tokens.$spacing, $key, 'spacing')});
+}
+
+@function radius($key) {
+  @return var(--radius-#{-check(tokens.$radii, $key, 'radius')});
+}
+
+@function shadow($key) {
+  @return var(--shadow-#{-check(tokens.$shadows, $key, 'shadow')});
+}
+
+@function z($key) {
+  @return var(--z-#{-check(tokens.$z-index, $key, 'layer')});
+}
+
+@function duration($key) {
+  @return var(--duration-#{-check(tokens.$durations, $key, 'duration')});
+}
+
+@function container($key) {
+  @return var(--container-#{-check(tokens.$containers, $key, 'container')});
+}
+
+@function breakpoint($key) {
+  @return map.get(tokens.$breakpoints, -check(tokens.$breakpoints, $key, 'breakpoint'));
+}
