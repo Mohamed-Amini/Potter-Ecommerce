@@ -4,12 +4,16 @@ import { db } from '../db/client';
 import { categories } from '../db/schema';
 
 export const categoriesRoutes = new Elysia({ prefix: '/categories' })
-  .get('/', async () => {
-    const rows = await db.select().from(categories);
-    return rows.map((row) => categorySchema.parse(row));
-  }, {
-    response: categorySchema.array(),
-  })
+  .get(
+    '/',
+    async () => {
+      const rows = await db.select().from(categories);
+      return rows.map((row) => categorySchema.parse(row));
+    },
+    {
+      response: categorySchema.array(),
+    },
+  )
   .post(
     '/',
     async ({ body, status }) => {

@@ -26,16 +26,18 @@ export type Product = z.infer<typeof productSchema>;
 export const createProductSchema = productSchema.omit({ id: true });
 export type CreateProductPayload = z.infer<typeof createProductSchema>;
 
-export const editProductSchema = productSchema.pick({
+export const editProductSchema = productSchema
+  .pick({
     slug: true,
-    name:true , 
-    description: true , 
+    name: true,
+    description: true,
     material: true,
-    sizeLabel: true ,
+    sizeLabel: true,
     priceMinor: true,
-    stockCount: true , 
+    stockCount: true,
     images: true,
-}).partial();
+  })
+  .partial();
 
 export type EditProductPayload = z.infer<typeof editProductSchema>;
 
@@ -48,4 +50,3 @@ export type Category = z.infer<typeof categorySchema>;
 
 export const createCategorySchema = categorySchema.omit({ id: true });
 export type CreateCategoryPayload = z.infer<typeof createCategorySchema>;
-

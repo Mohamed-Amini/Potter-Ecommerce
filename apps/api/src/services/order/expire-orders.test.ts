@@ -106,7 +106,10 @@ describe('expireUnpaidOrders', () => {
   it('never expires a paid order or takes its stock back', async () => {
     const mug = await addProduct('mug', 4);
     const { order } = await createOrderRequest(basket([mug.id, 2]));
-    await db.update(orderRequests).set({ status: 'paid', paidAt: new Date() }).where(eq(orderRequests.id, order.id));
+    await db
+      .update(orderRequests)
+      .set({ status: 'paid', paidAt: new Date() })
+      .where(eq(orderRequests.id, order.id));
 
     const expired = await expireUnpaidOrders(afterHold());
 
@@ -129,7 +132,10 @@ describe('expireUnpaidOrders', () => {
     const mug = await addProduct('mug', 4);
     await createOrderRequest(basket([mug.id, 2]));
 
-    const counts = await Promise.all([expireUnpaidOrders(afterHold()), expireUnpaidOrders(afterHold())]);
+    const counts = await Promise.all([
+      expireUnpaidOrders(afterHold()),
+      expireUnpaidOrders(afterHold()),
+    ]);
 
     // One run wins the order, the other finds nothing left to do.
     expect(counts[0] + counts[1]).toBe(1);
