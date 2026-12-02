@@ -4,7 +4,7 @@
 // See ts-training/examples/scss-hacks.scss for the full pattern reference.
 
 @use 'sass:map';
-@use 'styles/tokens';
+@use 'styles/abstracts/tokens';
 
 // Explicit cascade priority, independent of selector specificity —
 // scss-hacks.scss section 6. Add `taiga`/a 3rd-party layer here first if one
