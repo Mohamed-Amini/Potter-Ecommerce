@@ -216,3 +216,21 @@ describe('createOrderRequest', () => {
     });
   });
 });
+
+describe('createOrderRequest under concurrent orders', () => {
+  it('saves every order when baskets list the same pieces in opposite order', async () => {
+    const mug = await addProduct('mug', 160_000, 1_000);
+    const vase = await addProduct('vase', 620_000, 1_000);
+
+    const orders = Array.from({ length: 20 }, (_, index) =>
+      index % 2 === 0
+        ? createOrderRequest(basket([mug.id, 1], [vase.id, 1]))
+        : createOrderRequest(basket([vase.id, 1], [mug.id, 1])),
+    );
+    const results = await Promise.allSettled(orders);
+
+    expect(results.filter((result) => result.status === 'rejected')).toEqual([]);
+    expect(await stockOf(mug.id)).toBe(980);
+    expect(await stockOf(vase.id)).toBe(980);
+  });
+});
