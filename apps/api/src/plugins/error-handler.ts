@@ -30,7 +30,7 @@ export const errorHandler = new Elysia({name: 'error-handler'})
         set.status = 404;
         return {
             code : 'NOT_FOUND',
-            message: 'ROUTE NOT FOUND',
+            message: 'Route not found.',
         } satisfies ApiError; 
     }
     if( code === 'PARSE') {
