@@ -12,6 +12,11 @@ export const styleGuideRoutes: Routes = [
         title: 'Colours · Style guide',
         loadComponent: () => import('./colours/colours').then((module) => module.Colours),
       },
+      {
+        path: 'typography',
+        title: 'Typography · Style guide',
+        loadComponent: () => import('./typography/typography').then((module) => module.Typography),
+      },
     ],
   },
 ];

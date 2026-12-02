@@ -9,5 +9,8 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StyleGuide {
-  protected readonly pages = [{ path: 'colours', label: 'Colours' }] as const;
+  protected readonly pages = [
+    { path: 'colours', label: 'Colours' },
+    { path: 'typography', label: 'Typography' },
+  ] as const;
 }
