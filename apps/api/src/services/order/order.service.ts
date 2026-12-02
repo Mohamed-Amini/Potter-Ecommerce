@@ -64,15 +64,18 @@ export async function createOrderRequest(
                     throw new Error('Order insert returned no rows')
                 }
 
-                for (const { product , quantity } of lines){
-                    await tx.insert(orderRequestItems).values({
+                await tx.insert(orderRequestItems).values(
+                    lines.map(({ product, quantity }) => ({
                         orderRequestId: order.id,
                         productId: product.id,
                         nameSnapshot: product.name,
                         priceMinorSnapshot: product.priceMinor,
-                        quantity
-                    });
+                        quantity,
+                    })),
+                );
 
+                const inLockOrder = [...lines].sort((a, b) => a.product.id.localeCompare(b.product.id));
+                for (const { product, quantity } of inLockOrder) {
                     const updated = await tx.update(products)
                     .set({stockCount : sql`${products.stockCount} - ${quantity}`})
                     .where(and(eq(products.id , product.id) , gte(products.stockCount , quantity)))

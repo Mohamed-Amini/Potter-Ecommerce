@@ -21,6 +21,7 @@ export const telegramHandleSchema = z
 export const emailSchema = z
   .string()
   .trim()
+  .max(254)
   .transform((value) => value.toLowerCase())
   .pipe(z.email('Enter a valid email address'));
 
@@ -64,7 +65,7 @@ export type OrderLine = z.infer<typeof orderLineSchema>;
 
 export const orderRequestSchema = z.object({
   id: orderRequestIdSchema,
-  orderCode: z.string().max(6),
+  orderCode: z.string().length(6),
   referenceNumber: z.number().int().positive(),
   customerName: z.string().min(1),
   customerEmail: emailSchema,
