@@ -1,0 +1,14 @@
+<div class="guide container">
+  <header class="guide__header">
+    <p class="text-eyebrow">Pottery · base styles</p>
+    <h1>Style guide</h1>
+    <nav class="guide__nav" aria-label="Style guide pages">
+      @for (page of pages; track page.path) {
+        <a class="guide__link" [routerLink]="page.path" routerLinkActive="guide__link--active">
+          {{ page.label }}
+        </a>
+      }
+    </nav>
+  </header>
+  <router-outlet />
+</div>
