@@ -13,6 +13,6 @@ export async function sendTelegramMessage(text: string): Promise<void>{
 
     if(!response.ok){
         const reply = await response.text();
-        throw new Error(`Telegram sending Message failed ${String(response.status)} ${reply}`)
+        throw new Error(`Telegram sendMessage failed: ${String(response.status)} ${reply}`)
     }
 }

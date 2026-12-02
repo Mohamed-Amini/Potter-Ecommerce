@@ -61,7 +61,7 @@ export async function createOrderRequest(
                 }).returning()
 
                 if(!order){
-                    throw new Error('Order Insert Returned No Rows')
+                    throw new Error('Order insert returned no rows')
                 }
 
                 for (const { product , quantity } of lines){
