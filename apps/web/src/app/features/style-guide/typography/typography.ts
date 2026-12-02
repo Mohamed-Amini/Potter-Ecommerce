@@ -37,8 +37,9 @@ export class Typography {
   ] as const;
 
   constructor() {
+    const previousLanguage = this.document.documentElement.lang;
     inject(DestroyRef).onDestroy(() => {
-      this.document.documentElement.lang = 'en';
+      this.document.documentElement.lang = previousLanguage;
     });
   }
 
