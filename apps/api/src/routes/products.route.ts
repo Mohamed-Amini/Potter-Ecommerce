@@ -12,7 +12,6 @@ import { db } from '../db/client';
 import { products } from '../db/schema';
 import { NotFoundError } from '../errors';
 
-
 export const productsRoutes = new Elysia({ prefix: '/products' })
   .get(
     '/',
@@ -59,7 +58,7 @@ export const productsRoutes = new Elysia({ prefix: '/products' })
     '/:id',
     async ({ params, body, status }) => {
       if (Object.keys(body).length === 0) {
-        return status(400, { code: 'BAD_REQUEST' , message: 'Send at least one field to change.' });
+        return status(400, { code: 'BAD_REQUEST', message: 'Send at least one field to change.' });
       }
       const [row] = await db
         .update(products)
@@ -80,7 +79,8 @@ export const productsRoutes = new Elysia({ prefix: '/products' })
         409: apiErrorSchema,
       },
     },
-  ).delete(
+  )
+  .delete(
     '/:id',
     async ({ params, status }) => {
       const [row] = await db.delete(products).where(eq(products.id, params.id)).returning();
@@ -96,5 +96,3 @@ export const productsRoutes = new Elysia({ prefix: '/products' })
       },
     },
   );
-
-

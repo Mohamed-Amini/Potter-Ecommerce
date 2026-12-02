@@ -5,7 +5,6 @@ export abstract class AppError extends Error {
   abstract readonly status: 400 | 401 | 403 | 404 | 409 | 422 | 429;
   readonly field?: string;
   readonly issues?: Issue[];
-  
 }
 export type Issue = NonNullable<ApiError['issues']>[number];
 

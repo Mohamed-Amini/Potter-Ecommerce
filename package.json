@@ -17,11 +17,12 @@
     "test:api": "npm run test --workspace=api",
     "lint": "npm run lint --workspace=web && npm run lint --workspace=api",
     "typecheck": "npm run typecheck --workspace=@pottery/shared && npm run typecheck --workspace=api",
-    "format": "prettier --write \"apps/web/src/**/*.{ts,html,scss}\" \"apps/api/src/**/*.ts\" \"packages/shared/src/**/*.ts\"",
-    "format:check": "prettier --check \"apps/web/src/**/*.{ts,html,scss}\" \"apps/api/src/**/*.ts\" \"packages/shared/src/**/*.ts\""
+    "format": "prettier --write \"apps/web/src/**/*.{ts,html,scss}\" \"apps/api/src/**/*.ts\" \"apps/api/test/**/*.ts\" \"apps/api/drizzle.config.ts\" \"packages/shared/src/**/*.ts\"",
+    "format:check": "prettier --check \"apps/web/src/**/*.{ts,html,scss}\" \"apps/api/src/**/*.ts\" \"apps/api/test/**/*.ts\" \"apps/api/drizzle.config.ts\" \"packages/shared/src/**/*.ts\""
   },
   "devDependencies": {
-    "concurrently": "^10.0.5"
+    "concurrently": "^10.0.5",
+    "prettier": "^3.8.1"
   },
   "engines": {
     "node": ">=20"
