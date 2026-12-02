@@ -1,0 +1,24 @@
+@use '../abstracts' as *;
+
+@layer utilities {
+  .sr-only {
+    @include visually-hidden;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: -4rem;
+    left: space('sm');
+    z-index: z('skip-link');
+    padding: space('sm') space('lg');
+    border-radius: radius('pill');
+    background: color('accent');
+    color: color('text-on-accent');
+    font-size: font-size('md');
+    transition: top duration('base') ease;
+
+    &:focus {
+      top: space('sm');
+    }
+  }
+}

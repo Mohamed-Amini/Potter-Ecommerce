@@ -1,0 +1,11 @@
+@use '../abstracts' as *;
+
+@layer components {
+  .container {
+    @include container;
+  }
+
+  .section {
+    padding-block: space('section');
+  }
+}
