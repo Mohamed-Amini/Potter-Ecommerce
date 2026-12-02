@@ -65,5 +65,7 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint --workspace=web
+      - name: Test
+        run: npm run test --workspace=web -- --watch=false
       - name: Build
         run: npm run build --workspace=web
