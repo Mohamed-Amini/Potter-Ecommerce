@@ -3,7 +3,7 @@ import { db  } from '../../db/client';
 import { orderRequestItems, orderRequests, products } from '../../db/schema';
 import { and, eq, inArray, sql , gte } from 'drizzle-orm';
 import { OutOfStockError, type Issue , NotFoundError } from '../../errors';
-import { isUniqueViolation } from '../../utils/Errors.util';
+import { isUniqueViolation } from '../../utils/pg-errors';
 import { generateOrderCode } from './order-code';
 
 const MAX_CODE_ATTEMPTS = 3;
@@ -61,7 +61,7 @@ export async function createOrderRequest(
                 }).returning()
 
                 if(!order){
-                    throw new Error('Order Insert Returned No Rows')
+                    throw new Error('Order insert returned no rows')
                 }
 
                 for (const { product , quantity } of lines){

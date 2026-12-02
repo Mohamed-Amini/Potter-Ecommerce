@@ -6,36 +6,6 @@ import { formatOrderMessage } from '../services/telegram/order-message';
 
 
 export const orderRequestRoute = new Elysia({prefix:'/order-requests'})
-
-
-    // big security fualt i must add this to the admin-orders.route.ts
-    // .get('/',
-    //     async() => {
-    //         const rows = await db.select().from(orderRequests);
-    //         return rows.map((row) => orderRequestSchema.parse(row))
-    //     },
-    //     {
-    //         response: orderRequestSchema.array(),
-    //     }
-    // )
-    // .get('/:id', async({params , status}) => {
-    //     const [rows] = await db.
-    //     select()
-    //     .from(orderRequests)
-    //     .where(eq(orderRequests.id ,params.id))
-
-    //     if (!rows){
-    //         return status(404, {code: 'NOT_FOUND' , message:`the ${params.id} not FOUND`})
-    //     }
-    //     return orderRequestSchema.parse(rows);
-    // },{
-    //     params: z.object({id : z.uuid()}),
-    //     response:{
-    //         404 : apiErrorSchema,
-    //         200:  orderRequestSchema,
-    //     }
-    // }
-    // )
     .post('/',
         async({body, status}) => {
             const { order , lines} = await createOrderRequest(body);

@@ -26,9 +26,9 @@ export const productsRoutes = new Elysia({ prefix: '/products' })
   )
   .get(
     '/:id',
-    async ({ params, status }) => {
+    async ({ params }) => {
       const [row] = await db.select().from(products).where(eq(products.id, params.id));
-      if (!row) return status(404, {code: 'NOT_FOUND' , message: `Product ${params.id} not found` });
+      if (!row) throw new NotFoundError('Product', params.id);
       return productSchema.parse(row);
     },
     {

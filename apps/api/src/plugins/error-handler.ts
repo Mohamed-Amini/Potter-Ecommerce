@@ -1,6 +1,6 @@
 import { Elysia } from 'elysia';
 import { AppError } from '../errors';
-import { conflictingField, isForeignKeyViolation, isUniqueViolation } from '../utils/Errors.util';
+import { conflictingField, isForeignKeyViolation, isUniqueViolation } from '../utils/pg-errors';
 import type { ApiError } from '@pottery/shared';
 
 
@@ -20,7 +20,7 @@ export const errorHandler = new Elysia({name: 'error-handler'})
             set.status = 422;
             return {
                 code: 'VALIDATION_FAILED',
-                message: 'the validation failed',
+                message: 'The request is not valid.',
                 issues: error.all.map((issue) => ({
                     path: issue.path , message: issue.message
                 }))
@@ -37,14 +37,14 @@ export const errorHandler = new Elysia({name: 'error-handler'})
         set.status = 400; 
         return {
             code: 'BAD_REQUEST',
-            message: 'The request body could not be read . send valid JSON',
+            message: 'The request body is not valid JSON.',
         } satisfies ApiError;
     }
     if(isUniqueViolation(error)){
         set.status = 409;
         return {
             code : 'CONFLICT',
-            message: 'That Value is Already in use',
+            message: 'That value is already in use.',
             field: conflictingField(error),
         } satisfies ApiError;
     }
@@ -58,5 +58,5 @@ export const errorHandler = new Elysia({name: 'error-handler'})
 
     console.error(error)
     set.status = 500;
-    return {code: 'INTERNAL' , message: 'Something Went Wrong'} satisfies ApiError;
+    return {code: 'INTERNAL' , message: 'Something went wrong.'} satisfies ApiError;
 })
