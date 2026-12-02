@@ -1,0 +1,10 @@
+@use '../abstracts' as *;
+@use '../abstracts/tokens';
+
+@layer utilities {
+  @each $name, $style in tokens.$text-styles {
+    .text-#{$name} {
+      @include text-style($name);
+    }
+  }
+}

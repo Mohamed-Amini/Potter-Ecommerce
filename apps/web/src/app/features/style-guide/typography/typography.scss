@@ -1,0 +1,16 @@
+@use 'abstracts' as *;
+
+.page {
+  @include stack;
+}
+
+.page__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space('sm');
+}
+
+.chip {
+  @include chip;
+}

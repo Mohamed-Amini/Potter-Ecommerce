@@ -1,0 +1,30 @@
+<section class="page">
+  <h2>Typography</h2>
+  <div class="page__row" role="group" aria-label="Page language">
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="language() === 'en'"
+      (click)="setLanguage('en')"
+    >
+      EN
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="language() === 'ru'"
+      (click)="setLanguage('ru')"
+    >
+      RU
+    </button>
+  </div>
+  @for (style of textStyles; track style) {
+    <p [class]="'text-' + style">
+      @if (style === 'order-code') {
+        H87BF4
+      } @else {
+        {{ style }}: {{ sample() }}
+      }
+    </p>
+  }
+</section>

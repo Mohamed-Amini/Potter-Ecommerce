@@ -1,0 +1,26 @@
+@use 'abstracts' as *;
+
+.guide {
+  @include stack('xl');
+  padding-block: space('section');
+}
+
+.guide__header {
+  @include stack('sm');
+}
+
+.guide__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space('sm');
+}
+
+.guide__link {
+  @include chip;
+  text-decoration: none;
+
+  &--active {
+    background: color('surface-inverse');
+    color: color('text-inverse');
+  }
+}

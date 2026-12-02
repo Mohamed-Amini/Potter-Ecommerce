@@ -1,0 +1,26 @@
+@use 'abstracts' as *;
+
+.page {
+  @include stack;
+}
+
+.swatches {
+  @include auto-grid(11rem, 'sm');
+  padding: 0;
+  list-style: none;
+}
+
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: space('sm');
+  font-size: font-size('sm');
+}
+
+.swatch__colour {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid color('border');
+  border-radius: radius('sm');
+}

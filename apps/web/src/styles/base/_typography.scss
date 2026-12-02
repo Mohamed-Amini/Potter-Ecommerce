@@ -1,0 +1,48 @@
+@use '../abstracts' as *;
+
+@layer base {
+  body {
+    background: color('bg');
+    color: color('text');
+    @include text-style('body');
+  }
+
+  h1 {
+    @include text-style('h1');
+  }
+
+  h2 {
+    @include text-style('h2');
+  }
+
+  h3 {
+    @include text-style('h3');
+  }
+
+  h4 {
+    @include text-style('h4');
+  }
+
+  strong,
+  b {
+    font-weight: 600;
+  }
+
+  a {
+    color: color('accent');
+    text-decoration: none;
+
+    @include hover {
+      color: color('accent-hover');
+    }
+  }
+
+  ::selection {
+    background: color-alpha('accent', 16%);
+  }
+
+  :focus-visible {
+    outline: 2px solid color('accent');
+    outline-offset: 2px;
+  }
+}

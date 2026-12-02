@@ -1,0 +1,11 @@
+<section class="page">
+  <h2>Colours</h2>
+  <ul class="swatches" role="list">
+    @for (colour of colours; track colour) {
+      <li class="swatch">
+        <span class="swatch__colour" [style.background]="'var(--color-' + colour + ')'"></span>
+        {{ colour }}
+      </li>
+    }
+  </ul>
+</section>
