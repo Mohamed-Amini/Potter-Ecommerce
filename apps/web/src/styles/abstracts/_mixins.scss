@@ -1,16 +1,23 @@
-// Mixin/function library that consumes _tokens.scss. @use this (not
-// _tokens.scss directly) from component styles. See scss-hacks.scss
-// sections 3, 4, 9, 11.
-
 @use 'sass:map';
+@use 'functions' as *;
 @use 'tokens';
 
 @mixin respond-above($breakpoint) {
-  $value: map.get(tokens.$breakpoints, $breakpoint);
-  @if $value == null {
-    @error "Unknown breakpoint: #{$breakpoint}.";
+  @media (min-width: breakpoint($breakpoint)) {
+    @content;
   }
-  @media (min-width: $value) {
+}
+
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+@mixin reduce-motion {
+  @media (prefers-reduced-motion: reduce) {
     @content;
   }
 }
@@ -19,39 +26,160 @@
   position: absolute;
   width: 1px;
   height: 1px;
-  padding: 0;
   margin: -1px;
+  padding: 0;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
 }
 
-@mixin truncate-lines($lines: 1) {
-  @if $lines == 1 {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  } @else {
-    display: -webkit-box;
-    -webkit-line-clamp: $lines;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+@mixin text-style($name) {
+  @if not map.has-key(tokens.$text-styles, $name) {
+    @error 'Unknown text style "#{$name}". Valid names: #{map.keys(tokens.$text-styles)}';
+  }
+  $style: map.get(tokens.$text-styles, $name);
+  font-family: font(map.get($style, 'font'));
+  font-size: font-size(map.get($style, 'size'));
+  line-height: map.get($style, 'line-height');
+  font-weight: 400;
+  @if map.has-key($style, 'letter-spacing') {
+    letter-spacing: map.get($style, 'letter-spacing');
+  }
+  @if map.has-key($style, 'text-transform') {
+    text-transform: map.get($style, 'text-transform');
+  }
+  @if map.has-key($style, 'color') {
+    color: color(map.get($style, 'color'));
   }
 }
 
-@mixin respect-motion-preference {
-  @media (prefers-reduced-motion: no-preference) {
-    @content;
+@mixin container($size: 'max') {
+  width: 100%;
+  max-width: container($size);
+  margin-inline: auto;
+  padding-inline: space('gutter');
+}
+
+@mixin stack($gap: 'md') {
+  display: flex;
+  flex-direction: column;
+  gap: space($gap);
+}
+
+@mixin auto-grid($min: 18rem, $gap: 'grid-gap') {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, $min), 1fr));
+  gap: space($gap);
+}
+
+@mixin button-reset {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@mixin -button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: space('xs');
+  padding: space('sm') space('lg');
+  border: 1px solid transparent;
+  border-radius: radius('pill');
+  font-family: font('body');
+  font-size: font-size('md');
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color duration('fast') ease,
+    border-color duration('fast') ease,
+    color duration('fast') ease;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 }
 
-@mixin focus-ring {
+@mixin button-primary {
+  @include -button;
+  background: color('accent');
+  border-color: color('accent');
+  color: color('text-on-accent');
+
+  @include hover {
+    background: color('accent-hover');
+    border-color: color('accent-hover');
+  }
+}
+
+@mixin button-outline {
+  @include -button;
+  border-color: color('accent');
+  color: color('accent');
+
+  @include hover {
+    background: color('accent');
+    color: color('text-on-accent');
+  }
+}
+
+@mixin chip {
+  @include button-reset;
+  padding: space('xs') space('md');
+  border: 1px solid color('accent');
+  border-radius: radius('pill');
+  color: color('accent');
+  font-size: font-size('sm');
+  line-height: 1;
+
+  &[aria-pressed='true'] {
+    background: color('surface-inverse');
+    color: color('text-inverse');
+  }
+}
+
+@mixin field {
+  width: 100%;
+  padding: space('sm') space('md');
+  border: 1px solid color('border-strong');
+  border-radius: radius('sm');
+  background: color('surface');
+  color: color('text');
+  font-family: font('body');
+  font-size: font-size('base');
+
+  &::placeholder {
+    color: color('text-muted');
+  }
+
   &:focus-visible {
-    outline: 2px solid var(--color-focus-ring);
-    outline-offset: 2px;
+    border-color: color('accent');
+    outline-offset: 0;
   }
-  &:focus:not(:focus-visible) {
-    outline: none;
-  }
+}
+
+@mixin card {
+  padding: space('lg');
+  border-radius: radius('md');
+  background: color('surface');
+}
+
+@mixin badge {
+  min-width: 1rem;
+  height: 1rem;
+  padding: 0 space('2xs');
+  border-radius: radius('pill');
+  background: color('accent');
+  color: color('text-on-accent');
+  font-size: 0.625rem;
+  line-height: 1rem;
+  text-align: center;
 }
