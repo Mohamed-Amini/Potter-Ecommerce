@@ -11,6 +11,6 @@ describe('StyleGuide', () => {
     const fixture = TestBed.createComponent(StyleGuide);
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelectorAll('.guide__link').length).toBe(3);
+    expect(page.querySelectorAll('.guide__link').length).toBe(4);
   });
 });

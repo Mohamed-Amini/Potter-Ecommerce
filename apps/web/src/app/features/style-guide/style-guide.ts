@@ -13,5 +13,6 @@ export class StyleGuide {
     { path: 'colours', label: 'Colours' },
     { path: 'typography', label: 'Typography' },
     { path: 'controls', label: 'Controls' },
+    { path: 'space', label: 'Space and shape' },
   ] as const;
 }

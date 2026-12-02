@@ -1,0 +1,23 @@
+<section class="page">
+  <h2>Space</h2>
+  @for (step of spacing; track step) {
+    <div class="bar">
+      <span class="bar__label">{{ step }}</span>
+      <span class="bar__fill" [style.width]="'var(--space-' + step + ')'"></span>
+    </div>
+  }
+
+  <h2>Radius</h2>
+  <div class="page__row">
+    @for (radius of radii; track radius) {
+      <span class="box" [style.border-radius]="'var(--radius-' + radius + ')'">{{ radius }}</span>
+    }
+  </div>
+
+  <h2>Shadow</h2>
+  <div class="page__row">
+    @for (shadow of shadows; track shadow) {
+      <span class="box" [style.box-shadow]="'var(--shadow-' + shadow + ')'">{{ shadow }}</span>
+    }
+  </div>
+</section>

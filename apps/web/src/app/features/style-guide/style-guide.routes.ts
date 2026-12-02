@@ -22,6 +22,11 @@ export const styleGuideRoutes: Routes = [
         title: 'Controls · Style guide',
         loadComponent: () => import('./controls/controls').then((module) => module.Controls),
       },
+      {
+        path: 'space',
+        title: 'Space and shape · Style guide',
+        loadComponent: () => import('./space/space').then((module) => module.Space),
+      },
     ],
   },
 ];

@@ -1,0 +1,37 @@
+@use 'abstracts' as *;
+
+.page {
+  @include stack;
+}
+
+.page__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space('md');
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: space('sm');
+}
+
+.bar__label {
+  width: 3rem;
+  font-size: font-size('xs');
+}
+
+.bar__fill {
+  height: 0.75rem;
+  border-radius: radius('pill');
+  background: color('accent');
+}
+
+.box {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 4rem;
+  background: color('surface');
+  font-size: font-size('xs');
+}
