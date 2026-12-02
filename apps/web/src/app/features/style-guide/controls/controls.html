@@ -1,0 +1,33 @@
+<section class="page">
+  <h2>Controls</h2>
+
+  <div class="page__row">
+    <button type="button" class="button-primary">Send order request</button>
+    <button type="button" class="button-outline">Add to basket</button>
+    <button type="button" class="button-primary" disabled>Disabled</button>
+    <span class="badge">3</span>
+  </div>
+
+  <div class="page__row" role="group" aria-label="Filter">
+    @for (chip of chips; track chip) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="pressedChip() === chip"
+        (click)="pressChip(chip)"
+      >
+        {{ chip }}
+      </button>
+    }
+  </div>
+
+  <div class="page__field">
+    <label class="text-small" for="name">Name</label>
+    <input id="name" class="field" type="text" placeholder="Anna" />
+  </div>
+
+  <div class="card">
+    <h3>Everyday tableware</h3>
+    <p>A card with <a href="#">a link</a>.</p>
+  </div>
+</section>

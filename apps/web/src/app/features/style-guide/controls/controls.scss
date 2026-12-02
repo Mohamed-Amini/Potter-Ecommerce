@@ -1,0 +1,43 @@
+@use 'abstracts' as *;
+
+.page {
+  @include stack;
+}
+
+.page__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space('sm');
+}
+
+.page__field {
+  @include stack('2xs');
+  max-width: 24rem;
+}
+
+.button-primary {
+  @include button-primary;
+}
+
+.button-outline {
+  @include button-outline;
+}
+
+.badge {
+  @include badge;
+}
+
+.chip {
+  @include chip;
+}
+
+.field {
+  @include field;
+}
+
+.card {
+  @include card;
+  @include stack('xs');
+  box-shadow: shadow('md');
+}

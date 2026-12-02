@@ -12,5 +12,6 @@ export class StyleGuide {
   protected readonly pages = [
     { path: 'colours', label: 'Colours' },
     { path: 'typography', label: 'Typography' },
+    { path: 'controls', label: 'Controls' },
   ] as const;
 }
