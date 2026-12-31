@@ -1,0 +1,11 @@
+<a
+  class="switch"
+  routerLink="."
+  preserveFragment
+  queryParamsHandling="merge"
+  [queryParams]="{ lang: otherLang() }"
+  [attr.aria-label]="label()"
+>
+  <span [class.current]="lang() === 'en'">EN</span> /
+  <span [class.current]="lang() === 'ru'">RU</span>
+</a>

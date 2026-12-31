@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { LanguageSwitch } from '../../shared/language-switch/language-switch';
+import type { Language } from '../../shared/language.type';
 import { works, type Work } from './works';
 
 @Component({
   selector: 'app-studio',
-  imports: [RouterLink],
+  imports: [RouterLink, LanguageSwitch],
   templateUrl: './studio.html',
   styleUrl: './studio.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,7 +21,7 @@ export class Studio {
   protected readonly works = works;
   protected readonly selected = signal<Work | null>(null);
 
-  protected get lang(): 'en' | 'ru' {
+  protected get lang(): Language {
     return this.params().get('lang') === 'ru' ? 'ru' : 'en';
   }
 

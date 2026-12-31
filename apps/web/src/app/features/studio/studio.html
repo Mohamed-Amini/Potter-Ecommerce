@@ -6,16 +6,7 @@
         {{ lang === 'ru' ? 'О мастерской' : 'About' }}
       </a>
     }
-    <a
-      class="language"
-      routerLink="."
-      preserveFragment
-      [queryParams]="{ lang: lang === 'ru' ? 'en' : 'ru' }"
-      [attr.aria-label]="lang === 'ru' ? 'Switch to English' : 'Переключить на русский'"
-    >
-      <span [class.current]="lang === 'en'">EN</span> /
-      <span [class.current]="lang === 'ru'">RU</span>
-    </a>
+    <app-language-switch [lang]="lang" />
   </header>
 
   <main>

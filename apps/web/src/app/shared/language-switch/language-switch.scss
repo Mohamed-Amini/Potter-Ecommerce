@@ -1,0 +1,19 @@
+@use 'abstracts' as *;
+
+:host {
+  display: inline-flex;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: space('xs');
+  min-height: 2.75rem;
+  color: color('text-muted');
+  text-decoration: none;
+}
+
+.current {
+  color: color('surface-inverse');
+  font-weight: 600;
+}

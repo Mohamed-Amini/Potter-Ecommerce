@@ -7,7 +7,6 @@
 }
 
 header,
-.language,
 .details a {
   display: flex;
   align-items: center;
@@ -19,7 +18,7 @@ header {
   padding-block: space('lg');
   border-bottom: 1px solid color('border');
 
-  .language {
+  app-language-switch {
     grid-column: 3;
     justify-self: end;
   }
@@ -33,18 +32,6 @@ a {
   justify-self: start;
   font: 3.25rem/1 font('logo');
   text-decoration: none;
-}
-
-.language {
-  gap: space('xs');
-  min-height: 2.75rem;
-  color: color('text-muted');
-  text-decoration: none;
-}
-
-.current {
-  color: color('surface-inverse');
-  font-weight: 600;
 }
 
 .hero {
