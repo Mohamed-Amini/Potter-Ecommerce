@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-
 const toRussianE164 = (raw: string): string => {
   const compact = raw.replace(/[\s()\-.]/g, '');
   if (/^8\d{10}$/.test(compact)) return `+7${compact.slice(1)}`;

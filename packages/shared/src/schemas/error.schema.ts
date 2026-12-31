@@ -9,7 +9,7 @@ export const API_ERROR_CODES = [
   'FORBIDDEN',
   'RATE_LIMITED',
   'INTERNAL',
-  'BAD_REQUEST' 
+  'BAD_REQUEST',
 ] as const;
 
 export const apiErrorSchema = z.object({

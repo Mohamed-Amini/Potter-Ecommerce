@@ -4,7 +4,6 @@ import { productIdSchema } from './product.schema';
 export const orderRequestIdSchema = z.uuid().brand<'OrderRequestId'>();
 export type OrderRequestId = z.infer<typeof orderRequestIdSchema>;
 
-
 export const telegramHandleSchema = z
   .string()
   .trim()
@@ -25,9 +24,6 @@ export const emailSchema = z
   .transform((value) => value.toLowerCase())
   .pipe(z.email('Enter a valid email address'));
 
-
-
-
 export const orderLineInputSchema = z.object({
   productId: productIdSchema,
   quantity: z.number().int().positive().max(99),
@@ -38,7 +34,7 @@ export const createOrderRequestSchema = z.object({
   customerName: z.string().trim().min(1).max(100),
   customerEmail: emailSchema,
   customerPhone: phoneNumberSchema,
-  customerTelegram: telegramHandleSchema.optional(),  
+  customerTelegram: telegramHandleSchema.optional(),
   note: z.string().trim().max(1000).optional(),
   items: z.array(orderLineInputSchema).min(1).max(50),
 });
@@ -50,10 +46,9 @@ export const orderStatusSchema = z.enum([
   'shipped',
   'completed',
   'expired',
-  'cancelled'
+  'cancelled',
 ]);
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
-
 
 export const orderLineSchema = z.object({
   productId: productIdSchema,
@@ -79,4 +74,3 @@ export const orderRequestSchema = z.object({
   createdAt: z.iso.datetime(),
 });
 export type OrderRequest = z.infer<typeof orderRequestSchema>;
-

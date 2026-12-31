@@ -82,7 +82,9 @@ describe('createOrderRequest', () => {
     const mug = await addProduct('mug', 160_000, 4);
     const vase = await addProduct('vase', 620_000, 1);
 
-    const { order, lines } = await createOrderRequest(basket([mug.id, 1], [mug.id, 1], [vase.id, 1]));
+    const { order, lines } = await createOrderRequest(
+      basket([mug.id, 1], [mug.id, 1], [vase.id, 1]),
+    );
 
     // 2 mugs × 1 600 ₽ + 1 vase × 6 200 ₽ = 9 400 ₽
     expect(order.itemsTotalMinor).toBe(940_000);
@@ -163,7 +165,10 @@ describe('createOrderRequest', () => {
       await createOrderRequest(basket([mug.id, 1]), codesInOrder('ABCDEF'));
 
       // The second order's first code is the one already taken; its second is free.
-      const { order } = await createOrderRequest(basket([mug.id, 1]), codesInOrder('ABCDEF', 'GHJKMN'));
+      const { order } = await createOrderRequest(
+        basket([mug.id, 1]),
+        codesInOrder('ABCDEF', 'GHJKMN'),
+      );
 
       expect(order.orderCode).toBe('GHJKMN');
       expect(await countOrders()).toBe(2);
