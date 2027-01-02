@@ -22,9 +22,9 @@ const ORDER_CODE_CONSTRAINT = 'order_requests_order_code_unique';
 const IDEMPOTENCY_KEY_CONSTRAINT = 'order_requests_idempotency_key_unique';
 
 export interface CreateOrderOptions {
-  idempotencyKey?: string;
-  generateCode?: () => string;
-  maxTotalMinor?: number;
+  idempotencyKey?: string | undefined;
+  generateCode?: (() => string) | undefined;
+  maxTotalMinor?: number | undefined;
 }
 
 export interface OrderLineSnapshot {
