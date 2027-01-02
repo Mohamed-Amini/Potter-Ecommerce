@@ -1,4 +1,4 @@
-import type { CreateOrderRequestPayload, ProductId } from '@pottery/shared';
+import { DEFAULT_LANGUAGE, type CreateOrderRequestPayload, type ProductId } from '@pottery/shared';
 import { db } from '../../db/client';
 import { orderRequestItems, orderRequests, products } from '../../db/schema';
 import { and, eq, inArray, sql, gte } from 'drizzle-orm';
@@ -58,6 +58,8 @@ export async function createOrderRequest(
             orderCode: generateCode(),
             customerTelegram: payload.customerTelegram ?? null,
             note: payload.note ?? null,
+            pickupTime: payload.pickupTime ?? null,
+            language: payload.language ?? DEFAULT_LANGUAGE,
             itemsTotalMinor: itemsTotalMinor,
           })
           .returning();

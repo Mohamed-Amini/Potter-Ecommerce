@@ -1,4 +1,14 @@
-import { integer, pgEnum, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import {
+  check,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 
 const id = () => uuid('id').primaryKey().defaultRandom();
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
@@ -35,26 +45,39 @@ export const orderStatus = pgEnum('order_status', [
   'cancelled',
 ]);
 
-export const orderRequests = pgTable('order_requests', {
-  id: id(),
-  orderCode: varchar('order_code', { length: 6 }).notNull().unique(),
-  referenceNumber: integer('reference_number').generatedAlwaysAsIdentity(),
-  customerName: varchar('customer_name', { length: 100 }).notNull(),
-  customerEmail: varchar('customer_email', { length: 254 }).notNull(),
-  customerPhone: varchar('customer_phone', { length: 16 }).notNull(),
-  customerTelegram: varchar('customer_telegram', { length: 32 }),
-  note: text('note'),
-  itemsTotalMinor: integer('items_total_minor').notNull(),
-  agreedTotalMinor: integer('agreed_total_minor'),
-  status: orderStatus('status').notNull().default('awaiting_payment'),
-  paidAt: timestamp('paid_at', { withTimezone: true }),
-  expiredAt: timestamp('expired_at', { withTimezone: true }),
-  shippedAt: timestamp('shipped_at', { withTimezone: true }),
-  completedAt: timestamp('completed_at', { withTimezone: true }),
-  cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
-  createdAt: createdAt(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+export const orderLanguage = pgEnum('order_language', ['en', 'ru']);
+
+export const orderRequests = pgTable(
+  'order_requests',
+  {
+    id: id(),
+    orderCode: varchar('order_code', { length: 6 }).notNull().unique(),
+    referenceNumber: integer('reference_number').generatedAlwaysAsIdentity(),
+    customerName: varchar('customer_name', { length: 100 }).notNull(),
+    customerEmail: varchar('customer_email', { length: 254 }).notNull(),
+    customerPhone: varchar('customer_phone', { length: 16 }).notNull(),
+    customerTelegram: varchar('customer_telegram', { length: 32 }),
+    note: text('note'),
+    pickupTime: varchar('pickup_time', { length: 120 }),
+    language: orderLanguage('language').notNull().default('ru'),
+    itemsTotalMinor: integer('items_total_minor').notNull(),
+    agreedTotalMinor: integer('agreed_total_minor'),
+    status: orderStatus('status').notNull().default('awaiting_payment'),
+    paidAt: timestamp('paid_at', { withTimezone: true }),
+    expiredAt: timestamp('expired_at', { withTimezone: true }),
+    shippedAt: timestamp('shipped_at', { withTimezone: true }),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check(
+      'order_requests_pickup_time_not_blank',
+      sql`${table.pickupTime} is null or ${table.pickupTime} ~ '\\S'`,
+    ),
+  ],
+);
 
 export const orderRequestItems = pgTable('order_request_items', {
   id: id(),
