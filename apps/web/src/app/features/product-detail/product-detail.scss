@@ -1,0 +1,128 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+.product-page {
+  padding-block: space('section');
+}
+
+.product-page__crumbs {
+  margin-block-end: space('xl');
+  font-size: font-size('sm');
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
+.product {
+  display: grid;
+  gap: space('xl');
+}
+
+.product__gallery img,
+.product__placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: color('surface');
+  object-fit: cover;
+}
+
+.product__gallery img {
+  height: auto;
+}
+
+.product__info {
+  display: grid;
+  justify-items: start;
+  gap: space('md');
+}
+
+.product__info h1 {
+  max-width: 12ch;
+  text-wrap: balance;
+}
+
+.product__meta,
+.product__stock {
+  color: color('text-muted');
+  font-size: font-size('sm');
+  line-height: 1.5;
+}
+
+.product__price {
+  font-size: font-size('xl');
+}
+
+.product__description,
+.product__info p {
+  max-width: 42rem;
+  line-height: 1.65;
+}
+
+.product__add {
+  @include button-primary;
+  min-width: 16rem;
+  min-height: 2.75rem;
+}
+
+.product__pickup {
+  display: grid;
+  gap: space('xs');
+  width: 100%;
+  padding: space('lg');
+  border-radius: radius('md');
+  background: color('surface');
+  box-shadow: shadow('sm');
+
+  h2 {
+    font-size: font-size('2xl');
+    line-height: 1.2;
+  }
+}
+
+.product__small-heading {
+  margin-block-end: space('xs');
+  font-size: font-size('2xl');
+  line-height: 1.2;
+}
+
+.product__question {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: space('xs') space('lg');
+  border: 1px solid color('border');
+  border-radius: radius('pill');
+  text-decoration: none;
+}
+
+.product-page__state {
+  display: grid;
+  justify-items: start;
+  gap: space('md');
+  max-width: 42rem;
+  padding-block: space('2xl');
+}
+
+.product-page__state h1 {
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+.product-page__back {
+  @include button-outline;
+  min-height: 2.75rem;
+}
+
+@include respond-above('md') {
+  .product {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+    gap: space('2xl');
+  }
+}

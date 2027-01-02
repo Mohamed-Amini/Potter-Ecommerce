@@ -18,6 +18,17 @@ export const routes: Routes = [
     loadComponent: () => import('./features/studio/studio').then((module) => module.Studio),
   },
   {
+    path: 'shop',
+    title: 'Shop · Pottery',
+    loadComponent: () => import('./features/shop/shop').then((module) => module.Shop),
+  },
+  {
+    path: 'shop/:id',
+    title: 'Product · Pottery',
+    loadComponent: () =>
+      import('./features/product-detail/product-detail').then((module) => module.ProductDetail),
+  },
+  {
     path: 'info',
     title: 'Pickup & care · Pottery',
     loadComponent: () => import('./features/info/info').then((module) => module.Info),

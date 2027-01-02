@@ -1,0 +1,74 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+.shop-page {
+  padding-block: space('section');
+}
+
+.shop-page__inner {
+  display: grid;
+  gap: space('md');
+}
+
+.shop-page h1 {
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+.shop-page__intro {
+  max-width: 52ch;
+  color: color('text-muted');
+  font-size: font-size('lg');
+  line-height: 1.6;
+}
+
+.shop-page__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space('sm');
+  margin-block: space('xl');
+}
+
+.shop-page__chip {
+  @include button-reset;
+  padding: space('xs') space('md');
+  border: 1px solid color('border');
+  border-radius: radius('pill');
+  color: color('text');
+  font-size: font-size('sm');
+  line-height: 1;
+
+  &[aria-pressed='true'] {
+    border-color: color('surface-inverse');
+    background: color('surface-inverse');
+    color: color('text-inverse');
+  }
+}
+
+.shop-page__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: space('2xl') space('xl');
+}
+
+.shop-page__state {
+  display: grid;
+  justify-items: start;
+  gap: space('md');
+  max-width: 42rem;
+  padding-block: space('2xl');
+  border-top: 1px solid color('border');
+
+  h2 {
+    font-size: font-size('2xl');
+    line-height: 1.2;
+  }
+}
+
+.shop-page__retry {
+  @include button-outline;
+  min-height: 2.75rem;
+}

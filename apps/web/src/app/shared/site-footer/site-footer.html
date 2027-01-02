@@ -8,6 +8,16 @@
     <div class="site-footer__links">
       <nav class="site-footer__group" [attr.aria-label]="copy().explore">
         <h2 class="site-footer__title">{{ copy().explore }}</h2>
+        <a routerLink="/shop" queryParamsHandling="preserve">{{ copy().allCeramics }}</a>
+        @for (category of categories(); track category.id) {
+          <a
+            routerLink="/shop"
+            queryParamsHandling="merge"
+            [queryParams]="{ category: category.slug }"
+          >
+            {{ category.name }}
+          </a>
+        }
         <a routerLink="/gallery" queryParamsHandling="preserve">{{ copy().gallery }}</a>
       </nav>
 

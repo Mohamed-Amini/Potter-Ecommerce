@@ -3,15 +3,20 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import type { Language } from '../language.type';
 import { LanguageSwitch } from '../language-switch/language-switch';
 
-const LABELS: Record<Language, { nav: string; care: string; contact: string; basket: string }> = {
+const LABELS: Record<
+  Language,
+  { nav: string; shop: string; care: string; contact: string; basket: string }
+> = {
   en: {
     nav: 'Primary navigation',
+    shop: 'Shop',
     care: 'Pickup & care',
     contact: 'Contact',
     basket: 'Basket',
   },
   ru: {
     nav: 'Основная навигация',
+    shop: 'Магазин',
     care: 'Получение и уход',
     contact: 'Контакты',
     basket: 'Корзина',
@@ -29,6 +34,7 @@ export class SiteHeader {
   readonly lang = input.required<Language>();
   protected readonly labels = computed(() => LABELS[this.lang()]);
   protected readonly links = computed(() => [
+    { path: '/shop', label: this.labels().shop },
     { path: '/info', label: this.labels().care },
     { path: '/contact', label: this.labels().contact },
   ]);
