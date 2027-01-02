@@ -9,6 +9,7 @@ import {
 import { db } from '../../db/client';
 import { orderRequestItems, orderRequests, products } from '../../db/schema';
 import { ConflictError, NotFoundError } from '../../errors';
+import { notifyCustomerOrderStatus } from '../telegram/customer-tracking.service';
 
 const ALLOWED_TRANSITIONS: Record<OrderStatus, readonly ManualOrderStatus[]> = {
   awaiting_payment: ['paid', 'cancelled'],
@@ -108,7 +109,7 @@ export async function updateOrderStatus(
   payload: UpdateOrderStatusPayload,
   now = new Date(),
 ): Promise<AdminOrder> {
-  return db.transaction(async (tx) => {
+  const { updated, items } = await db.transaction(async (tx) => {
     const [existing] = await tx
       .select()
       .from(orderRequests)
@@ -154,24 +155,24 @@ export async function updateOrderStatus(
       timestampUpdate.cancelledAt = now;
     }
 
-    const [updated] = await tx
+    const [savedOrder] = await tx
       .update(orderRequests)
       .set(timestampUpdate)
       .where(eq(orderRequests.id, orderId))
       .returning();
 
-    if (!updated) {
+    if (!savedOrder) {
       throw new Error('Order status update returned no rows');
     }
 
-    const items = await tx
+    const savedItems = await tx
       .select()
       .from(orderRequestItems)
       .where(eq(orderRequestItems.orderRequestId, orderId))
       .orderBy(asc(orderRequestItems.productId));
 
     if (payload.status === 'cancelled') {
-      for (const item of items) {
+      for (const item of savedItems) {
         await tx
           .update(products)
           .set({ stockCount: sql`${products.stockCount} + ${item.quantity}` })
@@ -179,6 +180,14 @@ export async function updateOrderStatus(
       }
     }
 
-    return toAdminOrder(updated, items);
+    return { updated: savedOrder, items: savedItems };
   });
+
+  if (updated.customerTelegramChatId) {
+    notifyCustomerOrderStatus(updated).catch((error: unknown) => {
+      console.error('Customer Telegram notification failed', error);
+    });
+  }
+
+  return toAdminOrder(updated, items);
 }
