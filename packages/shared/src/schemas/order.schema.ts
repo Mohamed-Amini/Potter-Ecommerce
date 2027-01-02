@@ -1,30 +1,12 @@
 import { z } from 'zod';
-import { phoneNumberSchema } from './contact.schema';
+import { emailSchema, phoneNumberSchema, telegramHandleSchema } from './contact.schema';
 import { languageSchema } from './language.schema';
 import { productIdSchema } from './product.schema';
 
+export { emailSchema, telegramHandleSchema };
+
 export const orderRequestIdSchema = z.uuid().brand<'OrderRequestId'>();
 export type OrderRequestId = z.infer<typeof orderRequestIdSchema>;
-
-export const telegramHandleSchema = z
-  .string()
-  .trim()
-  .transform((value) => value.replace(/^(https?:\/\/)?(t\.me\/)?@?/i, '').toLowerCase())
-  .pipe(
-    z
-      .string()
-      .regex(
-        /^[a-z][a-z0-9_]{3,30}[a-z0-9]$/,
-        'A Telegram username is 5-32 characters, starts with a letter, and uses only letters, numbers and underscores',
-      ),
-  );
-
-export const emailSchema = z
-  .string()
-  .trim()
-  .max(254)
-  .transform((value) => value.toLowerCase())
-  .pipe(z.email('Enter a valid email address'));
 
 export const pickupTimeSchema = z
   .string()
