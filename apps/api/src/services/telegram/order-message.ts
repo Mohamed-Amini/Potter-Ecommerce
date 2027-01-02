@@ -1,4 +1,10 @@
+import type { Language } from '@pottery/shared';
 import type { LineForTgMessage, OrderForTgMessage } from './order-message.type';
+
+const LANGUAGE_LABELS: Record<Language, string> = {
+  ru: 'Русский (RU)',
+  en: 'Английский (EN)',
+};
 
 function formatRub(minor: number): string {
   return new Intl.NumberFormat('ru-RU', {
@@ -9,32 +15,40 @@ function formatRub(minor: number): string {
 }
 
 function escapeHtml(text: string): string {
-  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
 }
 
 export function formatOrderMessage(order: OrderForTgMessage, lines: LineForTgMessage[]): string {
-  const contactParts = [
-    `<b>Contacts :</b>`,
-    `<b>Phone: </b> ${order.customerPhone}`,
-    `<b>Email :</b> ${escapeHtml(order.customerEmail)}`,
+  const customerLines = [
+    `<b>Новый заказ #${String(order.referenceNumber)}</b>`,
+    `<b>Клиент:</b> ${escapeHtml(order.customerName)}`,
+    `<b>Язык:</b> ${LANGUAGE_LABELS[order.language]}`,
+    ...(order.pickupTime !== null ? [`<b>Самовывоз:</b> ${escapeHtml(order.pickupTime)}`] : []),
   ];
-  if (order.customerTelegram !== null) {
-    contactParts.push(
-      `<a href="https://t.me/${order.customerTelegram}">@${order.customerTelegram}</a>`,
-    );
-  }
 
-  const messageParts = [
-    `<b>New Order : #${String(order.referenceNumber)}</b>`,
-    `<b>Customer :</b>${escapeHtml(order.customerName)}`,
-    ...contactParts,
-    `<b>Items :</b> `,
+  const contactLines = [
+    `<b>Контакты:</b>`,
+    `<b>Телефон:</b> ${escapeHtml(order.customerPhone)}`,
+    `<b>Email:</b> ${escapeHtml(order.customerEmail)}`,
+    ...(order.customerTelegram !== null
+      ? [
+          `<b>Telegram:</b> <a href="https://t.me/${encodeURIComponent(order.customerTelegram)}">@${escapeHtml(order.customerTelegram)}</a>`,
+        ]
+      : []),
+  ];
+
+  const itemLines = [
+    `<b>Товары:</b>`,
     ...lines.map(
       (line) =>
-        `${escapeHtml(line.product.name)} × ${String(line.quantity)}: ${formatRub(line.product.priceMinor * line.quantity)}`,
+        `• ${escapeHtml(line.product.name)} × ${String(line.quantity)} — ${formatRub(line.product.priceMinor * line.quantity)}`,
     ),
-    `<b>Total :</b> ${formatRub(order.itemsTotalMinor)}`,
+    `<b>Итого:</b> ${formatRub(order.itemsTotalMinor)}`,
   ];
 
-  return messageParts.join('\n');
+  return [customerLines.join('\n'), contactLines.join('\n'), itemLines.join('\n')].join('\n\n');
 }
