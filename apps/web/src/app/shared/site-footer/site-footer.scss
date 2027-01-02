@@ -45,6 +45,9 @@
   gap: space('sm');
 
   a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     color: inherit;
     font-size: font-size('sm');
     text-decoration: none;
@@ -70,6 +73,9 @@
   font-size: font-size('xs');
 
   a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     color: inherit;
     text-decoration: none;
 
