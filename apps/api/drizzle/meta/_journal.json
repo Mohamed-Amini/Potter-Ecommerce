@@ -99,6 +99,13 @@
       "when": 1798858237563,
       "tag": "0013_add_order_pickup_time_and_language",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798861503435,
+      "tag": "0014_manual_order_statuses",
+      "breakpoints": true
     }
   ]
 }

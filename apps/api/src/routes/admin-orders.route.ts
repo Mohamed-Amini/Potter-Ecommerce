@@ -1,63 +1,47 @@
-import { asc, desc, inArray } from 'drizzle-orm';
 import { Elysia } from 'elysia';
-import { apiErrorSchema, orderRequestSchema } from '@pottery/shared';
-import { db } from '../db/client';
-import { orderRequestItems, orderRequests } from '../db/schema';
+import { z } from 'zod';
+import {
+  adminOrderSchema,
+  apiErrorSchema,
+  orderStatusSchema,
+  updateOrderStatusSchema,
+} from '@pottery/shared';
 import { studioAuthGuard } from '../plugins/studio-auth';
+import {
+  getAdminOrderById,
+  listAdminOrders,
+  updateOrderStatus,
+} from '../services/order/admin-order.service';
 
-export const adminOrdersRoutes = new Elysia({ prefix: '/admin/orders' }).use(studioAuthGuard).get(
-  '/',
-  async () => {
-    const orders = await db.select().from(orderRequests).orderBy(desc(orderRequests.createdAt));
-    if (orders.length === 0) return [];
-
-    const items = await db
-      .select()
-      .from(orderRequestItems)
-      .where(
-        inArray(
-          orderRequestItems.orderRequestId,
-          orders.map((order) => order.id),
-        ),
-      )
-      .orderBy(asc(orderRequestItems.productId));
-
-    const itemsByOrder = new Map<string, (typeof items)[number][]>();
-    for (const item of items) {
-      const list = itemsByOrder.get(item.orderRequestId) ?? [];
-      list.push(item);
-      itemsByOrder.set(item.orderRequestId, list);
-    }
-
-    return orders.map((order) =>
-      orderRequestSchema.parse({
-        id: order.id,
-        orderCode: order.orderCode,
-        referenceNumber: order.referenceNumber,
-        customerName: order.customerName,
-        customerEmail: order.customerEmail,
-        customerPhone: order.customerPhone,
-        customerTelegram: order.customerTelegram,
-        note: order.note,
-        pickupTime: order.pickupTime,
-        language: order.language,
-        itemsTotalMinor: order.itemsTotalMinor,
-        agreedTotalMinor: order.agreedTotalMinor,
-        status: order.status,
-        items: (itemsByOrder.get(order.id) ?? []).map((item) => ({
-          productId: item.productId,
-          name: item.nameSnapshot,
-          priceMinor: item.priceMinorSnapshot,
-          quantity: item.quantity,
-        })),
-        createdAt: order.createdAt.toISOString(),
-      }),
-    );
-  },
-  {
+export const adminOrdersRoutes = new Elysia({ prefix: '/admin/orders' })
+  .use(studioAuthGuard)
+  .get('/', async ({ query }) => listAdminOrders(query.status), {
+    query: z.object({
+      status: orderStatusSchema.optional(),
+    }),
     response: {
-      200: orderRequestSchema.array(),
+      200: adminOrderSchema.array(),
       401: apiErrorSchema,
+      422: apiErrorSchema,
     },
-  },
-);
+  })
+  .get('/:id', async ({ params }) => getAdminOrderById(params.id), {
+    params: z.object({ id: z.uuid() }),
+    response: {
+      200: adminOrderSchema,
+      401: apiErrorSchema,
+      404: apiErrorSchema,
+      422: apiErrorSchema,
+    },
+  })
+  .patch('/:id/status', async ({ params, body }) => updateOrderStatus(params.id, body), {
+    params: z.object({ id: z.uuid() }),
+    body: updateOrderStatusSchema,
+    response: {
+      200: adminOrderSchema,
+      401: apiErrorSchema,
+      404: apiErrorSchema,
+      409: apiErrorSchema,
+      422: apiErrorSchema,
+    },
+  });

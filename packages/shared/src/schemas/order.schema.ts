@@ -54,12 +54,30 @@ export type CreateOrderRequestPayload = z.infer<typeof createOrderRequestSchema>
 export const orderStatusSchema = z.enum([
   'awaiting_payment',
   'paid',
+  'preparing',
+  'ready',
+  'collected',
   'shipped',
   'completed',
   'expired',
   'cancelled',
 ]);
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
+
+export const manualOrderStatusSchema = z.enum([
+  'paid',
+  'preparing',
+  'ready',
+  'collected',
+  'cancelled',
+]);
+export type ManualOrderStatus = z.infer<typeof manualOrderStatusSchema>;
+
+export const updateOrderStatusSchema = z.object({
+  status: manualOrderStatusSchema,
+  agreedTotalMinor: z.number().int().nonnegative().max(2_147_483_647).optional(),
+});
+export type UpdateOrderStatusPayload = z.infer<typeof updateOrderStatusSchema>;
 
 export const orderLineSchema = z.object({
   productId: productIdSchema,
@@ -87,3 +105,14 @@ export const orderRequestSchema = z.object({
   createdAt: z.iso.datetime(),
 });
 export type OrderRequest = z.infer<typeof orderRequestSchema>;
+
+export const adminOrderSchema = orderRequestSchema.extend({
+  paidAt: z.iso.datetime().nullable(),
+  preparingAt: z.iso.datetime().nullable(),
+  readyAt: z.iso.datetime().nullable(),
+  collectedAt: z.iso.datetime().nullable(),
+  expiredAt: z.iso.datetime().nullable(),
+  cancelledAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime(),
+});
+export type AdminOrder = z.infer<typeof adminOrderSchema>;
