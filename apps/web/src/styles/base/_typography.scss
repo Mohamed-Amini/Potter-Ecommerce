@@ -30,7 +30,8 @@
 
   a {
     color: color('accent');
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
 
     @include hover {
       color: color('accent-hover');

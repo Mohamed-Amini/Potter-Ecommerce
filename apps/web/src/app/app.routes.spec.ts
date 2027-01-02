@@ -8,15 +8,17 @@ describe('routes', () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
   });
 
-  it('opens the style guide from the root URL', async () => {
+  it('opens Home from the root URL', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/');
-    expect(TestBed.inject(Router).url).toBe('/styleguide/colours');
+    expect(TestBed.inject(Router).url).toBe('/home');
   });
 
-  it('sends an unknown URL to the style guide', async () => {
+  it('opens the recovery page for an unknown URL', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/nope');
-    expect(TestBed.inject(Router).url).toBe('/styleguide/colours');
+    const route = TestBed.inject(Router).routerState.snapshot.root.firstChild?.routeConfig?.path;
+    expect(route).toBe('**');
+    expect(TestBed.inject(Router).url).toBe('/nope');
   });
 });

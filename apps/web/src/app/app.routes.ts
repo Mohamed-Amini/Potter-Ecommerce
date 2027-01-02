@@ -1,11 +1,40 @@
 import type { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'styleguide' },
+  { path: '', pathMatch: 'full', redirectTo: 'home' },
+  {
+    path: 'home',
+    title: 'Pottery',
+    loadComponent: () => import('./features/studio/studio').then((module) => module.Studio),
+  },
+  {
+    path: 'about',
+    title: 'About · Pottery',
+    loadComponent: () => import('./features/studio/studio').then((module) => module.Studio),
+  },
+  {
+    path: 'gallery',
+    title: 'Gallery · Pottery',
+    loadComponent: () => import('./features/studio/studio').then((module) => module.Studio),
+  },
+  {
+    path: 'info',
+    title: 'Pickup & care · Pottery',
+    loadComponent: () => import('./features/info/info').then((module) => module.Info),
+  },
+  {
+    path: 'contact',
+    title: 'Contact · Pottery',
+    loadComponent: () => import('./features/contact/contact').then((module) => module.Contact),
+  },
   {
     path: 'styleguide',
     loadChildren: () =>
       import('./features/style-guide/style-guide.routes').then((module) => module.styleGuideRoutes),
   },
-  { path: '**', redirectTo: 'styleguide' },
+  {
+    path: '**',
+    title: 'Page not found · Pottery',
+    loadComponent: () => import('./features/not-found/not-found').then((module) => module.NotFound),
+  },
 ];

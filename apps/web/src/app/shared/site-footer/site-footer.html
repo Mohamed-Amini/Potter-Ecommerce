@@ -1,0 +1,29 @@
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      <a class="wordmark" routerLink="/home" queryParamsHandling="preserve">Pottery</a>
+      <p>{{ copy().tagline }}</p>
+    </div>
+
+    <div class="site-footer__links">
+      <nav class="site-footer__group" [attr.aria-label]="copy().explore">
+        <h2 class="site-footer__title">{{ copy().explore }}</h2>
+        <a routerLink="/gallery" queryParamsHandling="preserve">{{ copy().gallery }}</a>
+      </nav>
+
+      <nav class="site-footer__group" [attr.aria-label]="copy().studio">
+        <h2 class="site-footer__title">{{ copy().studio }}</h2>
+        <a routerLink="/home" fragment="about" queryParamsHandling="preserve">
+          {{ copy().about }}
+        </a>
+        <a routerLink="/contact" queryParamsHandling="preserve">{{ copy().customOrders }}</a>
+        <a routerLink="/contact" queryParamsHandling="preserve">{{ copy().contact }}</a>
+      </nav>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p>© {{ year }} Pottery Market. {{ copy().rights }}</p>
+      <a href="#top">{{ copy().backToTop }}</a>
+    </div>
+  </div>
+</footer>

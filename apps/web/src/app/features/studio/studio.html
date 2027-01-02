@@ -1,0 +1,111 @@
+<div class="studio" [attr.lang]="lang">
+  <app-site-header [lang]="lang" />
+
+  <main id="main-content" tabindex="-1">
+    @if (gallery) {
+      <section class="container gallery">
+        <a routerLink="/home" fragment="about" queryParamsHandling="preserve">
+          ← {{ lang === 'ru' ? 'О мастерской' : 'Back to About' }}
+        </a>
+        <h1>{{ lang === 'ru' ? 'Галерея работ' : 'Gallery' }}</h1>
+        <div class="works">
+          @for (work of works; track work.photo) {
+            <button type="button" class="work" (click)="open(work, viewer)">
+              <img
+                class="photo"
+                [src]="work.photo"
+                alt=""
+                loading="lazy"
+                width="1200"
+                height="900"
+              />
+              <span>
+                {{ work[lang] }}
+                @if (work.year) {
+                  · {{ work.year }}
+                }
+              </span>
+            </button>
+          } @empty {
+            @for (slot of [1, 2, 3, 4, 5, 6]; track slot) {
+              <div class="photo placeholder">{{ lang === 'ru' ? 'Фото' : 'Photo' }} {{ slot }}</div>
+            }
+          }
+        </div>
+      </section>
+      <dialog #viewer aria-labelledby="caption" (close)="selected.set(null)">
+        <button type="button" class="close" (click)="viewer.close()">
+          {{ lang === 'ru' ? 'Закрыть' : 'Close' }}
+        </button>
+        @if (selected(); as work) {
+          <img [src]="work.photo" alt="" width="1200" height="900" />
+          <p id="caption">
+            {{ work[lang] }}
+            @if (work.year) {
+              · {{ work.year }}
+            }
+          </p>
+        }
+      </dialog>
+    } @else {
+      @if (home) {
+        <section class="hero">
+          <h1>
+            {{
+              lang === 'ru'
+                ? 'Керамика на каждый день — от утреннего кофе до ужина за общим столом'
+                : 'Ceramics Made to Live With — From your morning coffee to your dinner table'
+            }}
+          </h1>
+          <a
+            routerLink="."
+            fragment="about"
+            queryParamsHandling="preserve"
+            [attr.aria-label]="
+              lang === 'ru' ? 'Перейти к рассказу о мастерской' : 'Scroll to About'
+            "
+          >
+            ↓
+          </a>
+        </section>
+      }
+      <section id="about" class="about" tabindex="-1" aria-labelledby="about-title">
+        <div class="story">
+          <h2 id="about-title">{{ lang === 'ru' ? 'О мастерской' : 'About Us' }}</h2>
+          <p class="text-h2">
+            {{
+              lang === 'ru'
+                ? 'У каждого кусочка глины своя история. Мы лишь помогаем ей обрести форму.'
+                : 'We believe every piece of clay holds a story — we just help it find its shape.'
+            }}
+          </p>
+        </div>
+        <div class="details">
+          <p>
+            {{
+              lang === 'ru'
+                ? 'Керамика ручной работы в Красноярске.'
+                : 'Handmade pottery in Krasnoyarsk.'
+            }}
+          </p>
+          <p>
+            {{
+              lang === 'ru'
+                ? 'Мы создаём керамику на каждый день. У каждого изделия своя форма и оттенок глазури.'
+                : 'We make ceramics for everyday use, with individual shapes and glaze variations.'
+            }}
+          </p>
+          <a routerLink="/gallery" queryParamsHandling="preserve">
+            {{ lang === 'ru' ? 'Посмотреть другие работы' : 'See more work' }} →
+          </a>
+        </div>
+        @if (works[0]; as work) {
+          <div class="portrait">
+            <img [src]="work.photo" [alt]="work[lang]" width="960" height="1200" />
+          </div>
+        }
+      </section>
+    }
+  </main>
+  <app-site-footer [lang]="lang" />
+</div>

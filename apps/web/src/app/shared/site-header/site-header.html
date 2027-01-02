@@ -1,0 +1,25 @@
+<header id="top" class="site-header">
+  <div class="container site-header__inner">
+    <a class="wordmark" routerLink="/home" queryParamsHandling="preserve">Pottery</a>
+
+    <nav class="site-header__nav" [attr.aria-label]="labels().nav">
+      @for (link of links(); track link.path) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="site-header__link--active"
+          ariaCurrentWhenActive="page"
+          queryParamsHandling="preserve"
+        >
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="site-header__actions">
+      <app-language-switch [lang]="lang()" />
+      <span class="basket" aria-disabled="true">
+        {{ labels().basket }}
+      </span>
+    </div>
+  </div>
+</header>

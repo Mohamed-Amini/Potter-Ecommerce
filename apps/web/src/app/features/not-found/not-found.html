@@ -1,0 +1,19 @@
+<app-site-header [lang]="lang()" />
+
+<main id="main-content" tabindex="-1" class="not-found">
+  <div class="container not-found__inner">
+    <p class="not-found__code">404</p>
+    <h1>{{ copy().title }}</h1>
+    <p>{{ copy().body }}</p>
+    <nav aria-label="Recovery links">
+      <a class="not-found__primary" routerLink="/home" queryParamsHandling="preserve">
+        {{ copy().home }}
+      </a>
+      <a routerLink="/gallery" queryParamsHandling="preserve">{{ copy().gallery }}</a>
+      <a routerLink="/info" queryParamsHandling="preserve">{{ copy().info }}</a>
+      <a routerLink="/contact" queryParamsHandling="preserve">{{ copy().contact }}</a>
+    </nav>
+  </div>
+</main>
+
+<app-site-footer [lang]="lang()" />
