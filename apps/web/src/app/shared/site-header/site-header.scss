@@ -54,12 +54,38 @@
 }
 
 .basket {
+  display: inline-flex;
+  align-items: center;
+  gap: space('2xs');
+  min-height: 2.75rem;
   padding: space('xs') space('md');
   border: 1px solid color('border');
   border-radius: radius('pill');
   color: color('surface-inverse');
   font-size: font-size('sm');
   text-decoration: none;
+
+  @include hover {
+    border-color: color('accent');
+  }
+}
+
+.basket--active {
+  border-color: color('accent');
+  color: color('accent');
+}
+
+.basket__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: 0.25rem;
+  border-radius: radius('pill');
+  background: color('accent');
+  color: color('text-on-accent');
+  font-size: font-size('2xs');
+  line-height: 1;
 }
 
 @include respond-above('md') {

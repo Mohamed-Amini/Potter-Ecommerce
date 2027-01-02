@@ -63,5 +63,10 @@ describe('BasketService', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({});
     expect(TestBed.inject(BasketService).items()).toEqual([]);
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([{ productId: 'mug', quantity: 120 }]));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    expect(TestBed.inject(BasketService).items()).toEqual([]);
   });
 });

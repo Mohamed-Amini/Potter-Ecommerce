@@ -64,7 +64,8 @@ export class BasketService {
           typeof (line as BasketLine).productId === 'string' &&
           typeof (line as BasketLine).quantity === 'number' &&
           Number.isInteger((line as BasketLine).quantity) &&
-          (line as BasketLine).quantity > 0,
+          (line as BasketLine).quantity > 0 &&
+          (line as BasketLine).quantity <= 99,
       );
     } catch {
       return [];

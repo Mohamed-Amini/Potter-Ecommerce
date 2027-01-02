@@ -17,9 +17,19 @@
 
     <div class="site-header__actions">
       <app-language-switch [lang]="lang()" />
-      <span class="basket" aria-disabled="true">
+      <a
+        class="basket"
+        routerLink="/basket"
+        routerLinkActive="basket--active"
+        ariaCurrentWhenActive="page"
+        queryParamsHandling="preserve"
+        [attr.aria-label]="basketLabel()"
+      >
         {{ labels().basket }}
-      </span>
+        @if (basket.count() > 0) {
+          <span class="basket__count" aria-hidden="true">{{ basket.count() }}</span>
+        }
+      </a>
     </div>
   </div>
 </header>
