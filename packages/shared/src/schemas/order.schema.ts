@@ -106,6 +106,38 @@ export const orderRequestSchema = z.object({
 });
 export type OrderRequest = z.infer<typeof orderRequestSchema>;
 
+export const createOrderResponseSchema = orderRequestSchema.extend({
+  accessToken: z.string().min(32),
+  accessTokenExpiresAt: z.iso.datetime(),
+});
+export type CreateOrderResponse = z.infer<typeof createOrderResponseSchema>;
+
+export const customerOrderSchema = z.object({
+  orderCode: z.string().length(6),
+  referenceNumber: z.number().int().positive(),
+  customerName: z.string().min(1),
+  pickupTime: z.string().nullable(),
+  language: languageSchema,
+  itemsTotalMinor: z.number().int().nonnegative(),
+  agreedTotalMinor: z.number().int().nonnegative().nullable(),
+  status: orderStatusSchema,
+  items: z.array(orderLineSchema).min(1),
+  paidAt: z.iso.datetime().nullable(),
+  preparingAt: z.iso.datetime().nullable(),
+  readyAt: z.iso.datetime().nullable(),
+  collectedAt: z.iso.datetime().nullable(),
+  expiredAt: z.iso.datetime().nullable(),
+  cancelledAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+export type CustomerOrder = z.infer<typeof customerOrderSchema>;
+
+export const revokeOrderAccessResponseSchema = z.object({
+  revokedCount: z.number().int().nonnegative(),
+});
+export type RevokeOrderAccessResponse = z.infer<typeof revokeOrderAccessResponseSchema>;
+
 export const adminOrderSchema = orderRequestSchema.extend({
   paidAt: z.iso.datetime().nullable(),
   preparingAt: z.iso.datetime().nullable(),
