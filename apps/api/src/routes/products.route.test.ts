@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'bun:test';
 import { app } from '../app';
+import { env } from '../config/env';
 
 function send(method: 'POST' | 'PATCH', path: string, body: unknown): Promise<Response> {
   return app.handle(
     new Request(`http://localhost${path}`, {
       method,
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${env.STUDIO_API_TOKEN}`,
+      },
       body: JSON.stringify(body),
     }),
   );
