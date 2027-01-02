@@ -7,6 +7,11 @@ const envSchema = z.object({
   DATABASE_URL: z.url(),
   TELEGRAM_BOT_TOKEN: z.string().nonempty(),
   TELEGRAM_CHAT_ID: z.string().regex(/^-?\d+$/, 'Must be a Telegram chat id, e.g. 123456789'),
+  TELEGRAM_BOT_USERNAME: z
+    .string()
+    .regex(/^[A-Za-z][A-Za-z0-9_]{3,31}$/)
+    .default('pottery_market_bot'),
+  TELEGRAM_WEBHOOK_SECRET: z.string().min(16).default('dev-telegram-webhook-secret-1234'),
   STUDIO_API_TOKEN: z.string().min(16, 'Must be at least 16 characters'),
 });
 

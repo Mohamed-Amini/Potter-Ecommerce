@@ -34,6 +34,8 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/pottery_test
       TELEGRAM_BOT_TOKEN: ci-dummy-token
       TELEGRAM_CHAT_ID: '1'
+      TELEGRAM_BOT_USERNAME: pottery_market_bot
+      TELEGRAM_WEBHOOK_SECRET: ci-webhook-secret-1234567890
       STUDIO_API_TOKEN: ci-studio-token-1234567890
     steps:
       - uses: actions/checkout@v4

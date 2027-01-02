@@ -138,6 +138,12 @@ export const revokeOrderAccessResponseSchema = z.object({
 });
 export type RevokeOrderAccessResponse = z.infer<typeof revokeOrderAccessResponseSchema>;
 
+export const telegramTrackingLinkSchema = z.object({
+  url: z.url(),
+  expiresAt: z.iso.datetime(),
+});
+export type TelegramTrackingLink = z.infer<typeof telegramTrackingLinkSchema>;
+
 export const adminOrderSchema = orderRequestSchema.extend({
   paidAt: z.iso.datetime().nullable(),
   preparingAt: z.iso.datetime().nullable(),
