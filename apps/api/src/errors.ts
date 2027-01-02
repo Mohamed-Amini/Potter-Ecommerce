@@ -42,3 +42,13 @@ export class OutOfStockError extends AppError {
     super(`Some items are no longer available in that quantity.`, options);
   }
 }
+
+export class UnauthorizedError extends AppError {
+  override readonly name = 'UnauthorizedError';
+  readonly code = 'UNAUTHORIZED' as const;
+  readonly status = 401 as const;
+
+  constructor(message = 'Studio authentication is required.', options?: ErrorOptions) {
+    super(message, options);
+  }
+}

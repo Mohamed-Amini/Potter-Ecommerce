@@ -1,7 +1,33 @@
 import { Elysia } from 'elysia';
-import { categoryIdSchema, categorySchema, createCategorySchema } from '@pottery/shared';
+import {
+  apiErrorSchema,
+  categoryIdSchema,
+  categorySchema,
+  createCategorySchema,
+} from '@pottery/shared';
 import { db } from '../db/client';
 import { categories } from '../db/schema';
+import { studioAuthGuard } from '../plugins/studio-auth';
+
+const protectedCategoryWrites = new Elysia().use(studioAuthGuard).post(
+  '/',
+  async ({ body, status }) => {
+    const [row] = await db
+      .insert(categories)
+      .values({ id: categoryIdSchema.parse(crypto.randomUUID()), ...body })
+      .returning();
+    return status(201, categorySchema.parse(row));
+  },
+  {
+    body: createCategorySchema,
+    response: {
+      201: categorySchema,
+      401: apiErrorSchema,
+      409: apiErrorSchema,
+      422: apiErrorSchema,
+    },
+  },
+);
 
 export const categoriesRoutes = new Elysia({ prefix: '/categories' })
   .get(
@@ -14,19 +40,4 @@ export const categoriesRoutes = new Elysia({ prefix: '/categories' })
       response: categorySchema.array(),
     },
   )
-  .post(
-    '/',
-    async ({ body, status }) => {
-      const [row] = await db
-        .insert(categories)
-        .values({ id: categoryIdSchema.parse(crypto.randomUUID()), ...body })
-        .returning();
-      return status(201, categorySchema.parse(row));
-    },
-    {
-      body: createCategorySchema,
-      response: {
-        201: categorySchema,
-      },
-    },
-  );
+  .use(protectedCategoryWrites);
