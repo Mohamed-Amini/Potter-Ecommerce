@@ -6,6 +6,7 @@ import { categoriesRoutes } from './routes/categories.route';
 import { productsRoutes } from './routes/products.route';
 import { errorHandler } from './plugins/error-handler';
 import { orderRequestRoute } from './routes/order-requests.route';
+import { pickupSlotsRoutes } from './routes/pickup-slots.route';
 
 export const app = new Elysia()
   .use(errorHandler)
@@ -14,4 +15,5 @@ export const app = new Elysia()
   .get('/health', () => ({ status: 'ok' as const }))
   .use(categoriesRoutes)
   .use(productsRoutes)
-  .use(orderRequestRoute);
+  .use(orderRequestRoute)
+  .use(pickupSlotsRoutes);
