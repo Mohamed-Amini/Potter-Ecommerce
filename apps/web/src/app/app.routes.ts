@@ -29,6 +29,11 @@ export const routes: Routes = [
       import('./features/product-detail/product-detail').then((module) => module.ProductDetail),
   },
   {
+    path: 'basket',
+    title: 'Basket · Pottery',
+    loadComponent: () => import('./features/basket/basket').then((module) => module.Basket),
+  },
+  {
     path: 'info',
     title: 'Pickup & care · Pottery',
     loadComponent: () => import('./features/info/info').then((module) => module.Info),

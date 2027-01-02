@@ -1,0 +1,182 @@
+<app-site-header [lang]="lang()" />
+
+<main id="main-content" tabindex="-1" class="basket-page" [attr.aria-busy]="state() === 'loading'">
+  <div class="container basket-page__inner">
+    @if (state() === 'ready' && rows().length === 0) {
+      <section class="basket-empty">
+        <h1>{{ copy().emptyTitle }}</h1>
+        <p class="basket-page__intro">{{ copy().emptySubtitle }}</p>
+        <div class="basket-empty__card">
+          <h2>{{ copy().emptyCardTitle }}</h2>
+          <p>{{ copy().emptyCardBody }}</p>
+        </div>
+        <a class="basket-empty__explore" routerLink="/shop" queryParamsHandling="preserve">
+          {{ copy().explore }}
+        </a>
+      </section>
+    } @else {
+      <h1>{{ copy().title }}</h1>
+      <p class="basket-page__intro">{{ copy().intro }}</p>
+
+      @if (state() === 'loading') {
+        <p class="basket-page__state" role="status">{{ copy().loading }}</p>
+      } @else if (state() === 'error') {
+        <section class="basket-page__state" role="alert">
+          <h2>{{ copy().errorTitle }}</h2>
+          <p>{{ copy().errorBody }}</p>
+          <button type="button" class="basket-page__retry" (click)="load()">
+            {{ copy().retry }}
+          </button>
+        </section>
+      } @else {
+        <div class="basket-layout">
+          <ul class="basket-lines">
+            @for (row of rows(); track row.productId) {
+              <li class="basket-line">
+                @if (row.product; as product) {
+                  <a
+                    class="basket-line__image-link"
+                    [routerLink]="['/shop', product.id]"
+                    queryParamsHandling="preserve"
+                  >
+                    <img
+                      class="basket-line__image"
+                      [src]="product.images[0]"
+                      [alt]="product.name"
+                      width="320"
+                      height="240"
+                      loading="lazy"
+                    />
+                  </a>
+                } @else {
+                  <span
+                    class="basket-line__image basket-line__placeholder"
+                    aria-hidden="true"
+                  ></span>
+                }
+
+                <div class="basket-line__body">
+                  @if (row.product; as product) {
+                    <h2>
+                      <a [routerLink]="['/shop', product.id]" queryParamsHandling="preserve">
+                        {{ product.name }}
+                      </a>
+                    </h2>
+                    <p class="basket-line__meta">
+                      {{ product.material }} · {{ product.sizeLabel }}
+                    </p>
+                    <p class="basket-line__price">{{ price(product.priceMinor) }}</p>
+                    @if (product.stockCount === 0) {
+                      <p class="basket-line__notice" role="status">{{ copy().soldOut }}</p>
+                    }
+                  } @else {
+                    <h2>{{ copy().unavailable }}</h2>
+                    <p class="basket-line__notice" role="status">{{ copy().unavailableNote }}</p>
+                  }
+
+                  <button type="button" class="basket-line__remove" (click)="remove(row.productId)">
+                    {{ copy().remove }}
+                  </button>
+
+                  @if (row.product; as product) {
+                    @if (product.stockCount > 0) {
+                      <div class="basket-line__quantity">
+                        <span class="basket-line__quantity-label">{{ copy().quantity }}</span>
+                        <div
+                          class="stepper"
+                          role="group"
+                          [attr.aria-label]="copy().quantity + ' ' + product.name"
+                        >
+                          <button
+                            type="button"
+                            [disabled]="!canDecrease(row)"
+                            [attr.aria-label]="decreaseLabel(product.name)"
+                            (click)="decrement(row)"
+                          >
+                            −
+                          </button>
+                          <output aria-live="polite">{{ row.quantity }}</output>
+                          <button
+                            type="button"
+                            [disabled]="!canIncrease(row)"
+                            [attr.aria-label]="increaseLabel(product.name)"
+                            (click)="increment(row)"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                      @if (row.quantity > product.stockCount) {
+                        <p class="basket-line__notice" role="status">
+                          {{ stockNote(product.stockCount) }}
+                        </p>
+                        <button
+                          type="button"
+                          class="basket-line__adjust"
+                          (click)="applyStockLimit(row)"
+                        >
+                          {{ setStockLabel(product.stockCount) }}
+                        </button>
+                      }
+                    }
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+
+          <aside class="basket-summary" [attr.aria-label]="copy().summary">
+            <div class="basket-summary__card">
+              <h2>{{ copy().summary }}</h2>
+
+              @if (hasIssues()) {
+                <p class="basket-summary__warning" role="status">{{ copy().resolve }}</p>
+              }
+
+              <ul class="basket-summary__lines">
+                @for (row of rows(); track row.productId) {
+                  <li>
+                    <span>
+                      {{ row.product?.name ?? copy().unavailable }} × {{ row.quantity }}
+                    </span>
+                    <span>
+                      {{ row.lineTotalMinor !== null ? price(row.lineTotalMinor) : '—' }}
+                    </span>
+                  </li>
+                }
+              </ul>
+
+              <dl class="basket-summary__totals">
+                <div>
+                  <dt>{{ copy().items }}</dt>
+                  <dd>{{ totalLabel() }}</dd>
+                </div>
+                <div>
+                  <dt>{{ copy().pickup }}</dt>
+                  <dd>{{ copy().free }}</dd>
+                </div>
+                <div class="basket-summary__total">
+                  <dt>{{ copy().total }}</dt>
+                  <dd>{{ totalLabel() }}</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="basket-summary__actions">
+              <button type="button" class="basket-summary__checkout" disabled>
+                {{ copy().checkout }}
+              </button>
+              <a class="basket-summary__browse" routerLink="/shop" queryParamsHandling="preserve">
+                {{ copy().keepBrowsing }}
+              </a>
+            </div>
+
+            <p class="basket-summary__note">{{ copy().note }}</p>
+          </aside>
+        </div>
+      }
+    }
+  </div>
+</main>
+
+<app-site-footer [lang]="lang()" />
