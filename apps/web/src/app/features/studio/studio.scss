@@ -47,6 +47,7 @@ a {
   display: grid;
   max-width: 90rem;
   margin-inline: auto;
+  scroll-margin-top: space('lg');
 
   &:not(:has(.portrait)) {
     max-width: 47.5rem;
@@ -108,6 +109,12 @@ a {
 
 .gallery {
   padding-block: space('section');
+
+  > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
 }
 
 .gallery h1 {

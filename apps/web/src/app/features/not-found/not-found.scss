@@ -1,0 +1,47 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+.not-found {
+  display: grid;
+  min-height: 55svh;
+  place-items: center;
+  padding-block: space('section');
+}
+
+.not-found__inner {
+  display: grid;
+  gap: space('md');
+  justify-items: start;
+  max-width: 48rem;
+}
+
+.not-found__code {
+  @include text-style('eyebrow');
+  color: color('text-muted');
+}
+
+.not-found h1 {
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.not-found p:not(.not-found__code) {
+  max-width: 52ch;
+  font-size: font-size('lg');
+  line-height: 1.6;
+}
+
+.not-found nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space('sm') space('lg');
+  margin-block-start: space('md');
+}
+
+.not-found__primary {
+  @include button-primary;
+}

@@ -1,0 +1,24 @@
+<app-site-header [lang]="lang()" />
+
+<main id="main-content" tabindex="-1" class="contact-page">
+  <div class="container contact-page__inner">
+    <h1>{{ copy().title }}</h1>
+    <p class="contact-page__intro">{{ copy().intro }}</p>
+
+    <div class="contact-page__columns">
+      <section class="contact-page__notice">
+        <h2>{{ copy().unavailable }}</h2>
+        <p>{{ copy().unavailableHelp }}</p>
+        <a routerLink="/info" queryParamsHandling="preserve">{{ copy().infoLink }}</a>
+      </section>
+
+      <aside class="contact-page__card">
+        <h2>{{ copy().infoTitle }}</h2>
+        <p>{{ copy().infoBody }}</p>
+        <a routerLink="/info" queryParamsHandling="preserve">{{ copy().infoLink }}</a>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<app-site-footer [lang]="lang()" />

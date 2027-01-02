@@ -1,7 +1,7 @@
 <div class="studio" [attr.lang]="lang">
   <app-site-header [lang]="lang" />
 
-  <main>
+  <main id="main-content" tabindex="-1">
     @if (gallery) {
       <section class="container gallery">
         <a routerLink="/home" fragment="about" queryParamsHandling="preserve">
@@ -11,7 +11,14 @@
         <div class="works">
           @for (work of works; track work.photo) {
             <button type="button" class="work" (click)="open(work, viewer)">
-              <img class="photo" [src]="work.photo" alt="" loading="lazy" />
+              <img
+                class="photo"
+                [src]="work.photo"
+                alt=""
+                loading="lazy"
+                width="1200"
+                height="900"
+              />
               <span>
                 {{ work[lang] }}
                 @if (work.year) {
@@ -31,7 +38,7 @@
           {{ lang === 'ru' ? 'Закрыть' : 'Close' }}
         </button>
         @if (selected(); as work) {
-          <img [src]="work.photo" alt="" />
+          <img [src]="work.photo" alt="" width="1200" height="900" />
           <p id="caption">
             {{ work[lang] }}
             @if (work.year) {
@@ -94,10 +101,11 @@
         </div>
         @if (works[0]; as work) {
           <div class="portrait">
-            <img [src]="work.photo" [alt]="work[lang]" />
+            <img [src]="work.photo" [alt]="work[lang]" width="960" height="1200" />
           </div>
         }
       </section>
     }
   </main>
+  <app-site-footer [lang]="lang" />
 </div>

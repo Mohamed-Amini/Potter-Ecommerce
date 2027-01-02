@@ -1,20 +1,21 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import type { Language } from '../../shared/language.type';
+import { LanguageService } from '../../core/language.service';
+import { SiteFooter } from '../../shared/site-footer/site-footer';
 import { SiteHeader } from '../../shared/site-header/site-header';
+import type { Language } from '../../shared/language.type';
 import { works, type Work } from './works';
 
 @Component({
   selector: 'app-studio',
-  imports: [RouterLink, SiteHeader],
+  imports: [RouterLink, SiteHeader, SiteFooter],
   templateUrl: './studio.html',
   styleUrl: './studio.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Studio {
   private readonly route = inject(ActivatedRoute);
-  private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
+  private readonly language = inject(LanguageService);
 
   protected readonly gallery = this.route.snapshot.routeConfig?.path === 'gallery';
   protected readonly home = this.route.snapshot.routeConfig?.path === 'home';
@@ -22,7 +23,7 @@ export class Studio {
   protected readonly selected = signal<Work | null>(null);
 
   protected get lang(): Language {
-    return this.params().get('lang') === 'ru' ? 'ru' : 'en';
+    return this.language.current();
   }
 
   protected open(work: Work, viewer: HTMLDialogElement): void {

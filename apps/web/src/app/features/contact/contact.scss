@@ -1,0 +1,65 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+.contact-page {
+  padding-block: space('section');
+}
+
+.contact-page__inner {
+  display: grid;
+  gap: space('md');
+}
+
+.contact-page h1 {
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.contact-page__intro {
+  max-width: 56ch;
+  color: color('text-muted');
+  font-size: font-size('lg');
+  line-height: 1.6;
+}
+
+.contact-page__columns {
+  display: grid;
+  gap: space('xl');
+  margin-block-start: space('xl');
+}
+
+.contact-page__notice {
+  display: grid;
+  align-content: start;
+  gap: space('md');
+
+  h2 {
+    font-size: font-size('2xl');
+    line-height: 1.2;
+  }
+}
+
+.contact-page__card {
+  display: grid;
+  align-content: start;
+  gap: space('md');
+  padding: space('xl');
+  border-radius: radius('md');
+  background: color('surface');
+  box-shadow: shadow('sm');
+
+  h2 {
+    font-size: font-size('2xl');
+    line-height: 1.2;
+  }
+}
+
+@include respond-above('md') {
+  .contact-page__columns {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}

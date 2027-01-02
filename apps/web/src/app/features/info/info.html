@@ -1,0 +1,44 @@
+<app-site-header [lang]="lang()" />
+
+<main id="main-content" tabindex="-1" class="info-page">
+  <div class="container info-page__inner">
+    <h1>{{ copy().title }}</h1>
+    <p class="info-page__intro">{{ copy().intro }}</p>
+
+    @for (section of copy().sections; track section.title) {
+      <section class="info-section">
+        <h2>{{ section.title }}</h2>
+        <div class="info-section__body">
+          @if (section.steps) {
+            <ol>
+              @for (step of section.steps; track step) {
+                <li>{{ step }}</li>
+              }
+            </ol>
+          }
+          @if (section.paragraphs) {
+            @for (paragraph of section.paragraphs; track paragraph) {
+              <p>{{ paragraph }}</p>
+            }
+          }
+          @if (section.faqs) {
+            <dl>
+              @for (faq of section.faqs; track faq.question) {
+                <div>
+                  <dt>{{ faq.question }}</dt>
+                  <dd>{{ faq.answer }}</dd>
+                </div>
+              }
+            </dl>
+          }
+        </div>
+      </section>
+    }
+
+    <a class="info-page__contact" routerLink="/contact" queryParamsHandling="preserve">
+      {{ copy().contact }}
+    </a>
+  </div>
+</main>
+
+<app-site-footer [lang]="lang()" />

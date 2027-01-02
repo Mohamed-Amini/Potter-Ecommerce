@@ -17,9 +17,9 @@
 
     <div class="site-header__actions">
       <app-language-switch [lang]="lang()" />
-      <a class="basket" routerLink="/basket" queryParamsHandling="preserve">
+      <span class="basket" aria-disabled="true">
         {{ labels().basket }}
-      </a>
+      </span>
     </div>
   </div>
 </header>

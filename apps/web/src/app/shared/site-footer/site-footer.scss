@@ -1,0 +1,95 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+.site-footer {
+  padding-block: space('section') space('xl');
+  background: color('surface-inverse');
+  color: color('text-inverse');
+}
+
+.site-footer__inner {
+  display: grid;
+  gap: space('2xl');
+}
+
+.site-footer__brand {
+  display: grid;
+  justify-items: start;
+  gap: space('md');
+}
+
+.wordmark {
+  font: 4rem/1 font('logo');
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-footer__brand p {
+  max-width: 24rem;
+  font-size: font-size('md');
+  line-height: 1.6;
+}
+
+.site-footer__links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: space('xl');
+}
+
+.site-footer__group {
+  display: grid;
+  align-content: start;
+  gap: space('sm');
+
+  a {
+    color: inherit;
+    font-size: font-size('sm');
+    text-decoration: none;
+
+    @include hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.site-footer__title {
+  @include text-style('eyebrow');
+  color: color('text-inverse');
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: space('sm');
+  padding-block-start: space('md');
+  border-top: 1px solid color-alpha('text-inverse', 20%);
+  font-size: font-size('xs');
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    @include hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.site-footer a:focus-visible {
+  outline-color: color('text-inverse');
+}
+
+@include respond-above('md') {
+  .site-footer__inner {
+    grid-template-columns: 1.1fr 1.4fr;
+    align-items: start;
+  }
+
+  .site-footer__bottom {
+    grid-column: 1 / -1;
+  }
+}
