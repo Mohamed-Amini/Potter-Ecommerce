@@ -1,13 +1,5 @@
 <div class="studio" [attr.lang]="lang">
-  <header class="container">
-    <a class="wordmark" routerLink="/home" queryParamsHandling="preserve">Pottery</a>
-    @if (home) {
-      <a routerLink="." fragment="about" queryParamsHandling="preserve">
-        {{ lang === 'ru' ? 'О мастерской' : 'About' }}
-      </a>
-    }
-    <app-language-switch [lang]="lang" />
-  </header>
+  <app-site-header [lang]="lang" />
 
   <main>
     @if (gallery) {

@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { LanguageSwitch } from '../../shared/language-switch/language-switch';
 import type { Language } from '../../shared/language.type';
+import { SiteHeader } from '../../shared/site-header/site-header';
 import { works, type Work } from './works';
 
 @Component({
   selector: 'app-studio',
-  imports: [RouterLink, LanguageSwitch],
+  imports: [RouterLink, SiteHeader],
   templateUrl: './studio.html',
   styleUrl: './studio.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

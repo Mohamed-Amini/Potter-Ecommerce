@@ -6,32 +6,13 @@
   font-family: font('body');
 }
 
-header,
 .details a {
   display: flex;
   align-items: center;
 }
 
-header {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  padding-block: space('lg');
-  border-bottom: 1px solid color('border');
-
-  app-language-switch {
-    grid-column: 3;
-    justify-self: end;
-  }
-}
-
 a {
   color: color('surface-inverse');
-}
-
-.wordmark {
-  justify-self: start;
-  font: 3.25rem/1 font('logo');
-  text-decoration: none;
 }
 
 .hero {
