@@ -1,0 +1,43 @@
+<article class="product-card">
+  <a
+    class="product-card__image-link"
+    [routerLink]="['/shop', product().id]"
+    queryParamsHandling="preserve"
+  >
+    @if (image(); as image) {
+      <img
+        class="product-card__image"
+        [src]="image"
+        [alt]="product().name"
+        width="800"
+        height="600"
+        loading="lazy"
+      />
+    } @else {
+      <span class="product-card__image product-card__placeholder"></span>
+    }
+  </a>
+
+  <div class="product-card__body">
+    <h3>
+      <a [routerLink]="['/shop', product().id]" queryParamsHandling="preserve">
+        {{ product().name }}
+      </a>
+    </h3>
+    <p class="product-card__meta">{{ product().material }} · {{ product().sizeLabel }}</p>
+    <p class="product-card__price">{{ price() }}</p>
+    @if (soldOut()) {
+      <p class="product-card__stock">{{ copy().soldOut }}</p>
+    } @else {
+      <p class="product-card__stock">{{ product().stockCount }} {{ copy().available }}</p>
+    }
+    <button
+      type="button"
+      class="product-card__add"
+      [disabled]="soldOut()"
+      (click)="add.emit(product())"
+    >
+      {{ soldOut() ? copy().soldOut : copy().add }}
+    </button>
+  </div>
+</article>

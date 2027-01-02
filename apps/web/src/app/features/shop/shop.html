@@ -1,0 +1,56 @@
+<app-site-header [lang]="lang()" />
+
+<main id="main-content" tabindex="-1" class="shop-page" [attr.aria-busy]="state() === 'loading'">
+  <div class="container shop-page__inner">
+    <h1>{{ copy().title }}</h1>
+    <p class="shop-page__intro">{{ copy().intro }}</p>
+
+    <p class="sr-only" aria-live="polite">{{ message() }}</p>
+
+    @if (state() === 'loading') {
+      <p class="shop-page__state" role="status">{{ copy().loading }}</p>
+    } @else if (state() === 'error') {
+      <section class="shop-page__state" role="alert">
+        <h2>{{ copy().errorTitle }}</h2>
+        <p>{{ copy().errorBody }}</p>
+        <button type="button" class="shop-page__retry" (click)="load()">{{ copy().retry }}</button>
+      </section>
+    } @else {
+      <div class="shop-page__filters" role="group" [attr.aria-label]="copy().filters">
+        <button
+          type="button"
+          class="shop-page__chip"
+          [attr.aria-pressed]="activeCategory() === null"
+          (click)="selectCategory(null)"
+        >
+          {{ copy().all }}
+        </button>
+        @for (category of categories(); track category.id) {
+          <button
+            type="button"
+            class="shop-page__chip"
+            [attr.aria-pressed]="activeCategory() === category.slug"
+            (click)="selectCategory(category.slug)"
+          >
+            {{ category.name }}
+          </button>
+        }
+      </div>
+
+      @if (filteredProducts().length === 0) {
+        <section class="shop-page__state">
+          <h2>{{ copy().emptyTitle }}</h2>
+          <p>{{ copy().emptyBody }}</p>
+        </section>
+      } @else {
+        <div class="shop-page__grid">
+          @for (product of filteredProducts(); track product.id) {
+            <app-product-card [product]="product" [lang]="lang()" (add)="addToBasket(product)" />
+          }
+        </div>
+      }
+    }
+  </div>
+</main>
+
+<app-site-footer [lang]="lang()" />

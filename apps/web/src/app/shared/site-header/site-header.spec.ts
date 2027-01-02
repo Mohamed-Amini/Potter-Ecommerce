@@ -14,14 +14,14 @@ describe('SiteHeader', () => {
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
 
-    expect(page.querySelectorAll('nav a').length).toBe(2);
-    expect(page.querySelector('nav a')?.textContent).toContain('Pickup & care');
+    expect(page.querySelectorAll('nav a').length).toBe(3);
+    expect(page.querySelector('nav a')?.textContent).toContain('Shop');
     expect(page.querySelector('.basket')?.textContent).toContain('Basket');
 
     fixture.componentRef.setInput('lang', 'ru');
     await fixture.whenStable();
 
-    expect(page.querySelector('nav a')?.textContent).toContain('Получение и уход');
+    expect(page.querySelector('nav a')?.textContent).toContain('Магазин');
     expect(page.querySelector('.basket')?.textContent).toContain('Корзина');
   });
 });

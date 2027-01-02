@@ -1,0 +1,74 @@
+<app-site-header [lang]="lang()" />
+
+<main id="main-content" tabindex="-1" class="product-page">
+  <div class="container">
+    <p class="product-page__crumbs">
+      <a routerLink="/shop" queryParamsHandling="preserve">{{ copy().shop }}</a>
+    </p>
+
+    <p class="sr-only" aria-live="polite">{{ message() }}</p>
+
+    @if (state() === 'loading') {
+      <p class="product-page__state" role="status">{{ copy().loading }}</p>
+    } @else if (state() === 'not-found') {
+      <section class="product-page__state">
+        <h1>{{ copy().notFound }}</h1>
+        <p>{{ copy().notFoundHelp }}</p>
+        <a class="product-page__back" routerLink="/shop" queryParamsHandling="preserve">
+          {{ copy().back }}
+        </a>
+      </section>
+    } @else if (state() === 'error') {
+      <section class="product-page__state" role="alert">
+        <h1>{{ copy().errorTitle }}</h1>
+        <p>{{ copy().errorBody }}</p>
+        <button type="button" class="product-page__back" (click)="retry()">
+          {{ copy().retry }}
+        </button>
+      </section>
+    } @else if (product(); as item) {
+      <article class="product">
+        <div class="product__gallery">
+          @if (primaryImage(item); as image) {
+            <img [src]="image" [alt]="item.name" width="1000" height="750" />
+          } @else {
+            <div class="product__placeholder"></div>
+          }
+        </div>
+
+        <div class="product__info">
+          <h1>{{ item.name }}</h1>
+          <p class="product__meta">{{ item.material }} · {{ item.sizeLabel }}</p>
+          <p class="product__price">{{ price(item) }}</p>
+          <p class="product__description">{{ item.description }}</p>
+
+          @if (item.stockCount === 0) {
+            <p class="product__stock">{{ copy().soldOut }}</p>
+            <button type="button" class="product__add" disabled>{{ copy().soldOut }}</button>
+          } @else {
+            <p class="product__stock">{{ item.stockCount }} {{ copy().available }}</p>
+            <button type="button" class="product__add" (click)="addToBasket(item)">
+              {{ copy().add }}
+            </button>
+          }
+
+          <section class="product__pickup">
+            <h2>{{ copy().pickupTitle }}</h2>
+            <p>{{ copy().pickupBody }}</p>
+          </section>
+
+          <section>
+            <h2 class="product__small-heading">{{ copy().careTitle }}</h2>
+            <p>{{ copy().careBody }}</p>
+          </section>
+
+          <a class="product__question" routerLink="/contact" queryParamsHandling="preserve">
+            {{ copy().question }}
+          </a>
+        </div>
+      </article>
+    }
+  </div>
+</main>
+
+<app-site-footer [lang]="lang()" />

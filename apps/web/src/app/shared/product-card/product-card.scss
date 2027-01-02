@@ -1,0 +1,64 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+.product-card {
+  display: grid;
+  align-content: start;
+  gap: space('md');
+}
+
+.product-card__image-link {
+  display: block;
+  overflow: hidden;
+  border-radius: radius('sm');
+  background: color('surface');
+}
+
+.product-card__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.product-card__placeholder {
+  background: color('surface-sunken');
+}
+
+.product-card h3 {
+  font-size: font-size('xl');
+  line-height: 1.25;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: color('surface-inverse');
+    text-decoration: none;
+
+    @include hover {
+      color: color('accent');
+    }
+  }
+}
+
+.product-card__meta,
+.product-card__stock {
+  color: color('text-muted');
+  font-size: font-size('sm');
+  line-height: 1.5;
+}
+
+.product-card__price {
+  font-size: font-size('base');
+}
+
+.product-card__add {
+  @include button-outline;
+  justify-self: start;
+  min-height: 2.75rem;
+}
