@@ -109,6 +109,25 @@ export const orderAccessTokens = pgTable('order_access_tokens', {
   createdAt: createdAt(),
 });
 
+export const orderLookupOtps = pgTable('order_lookup_otps', {
+  id: id(),
+  email: varchar('email', { length: 254 }).notNull(),
+  codeHash: varchar('code_hash', { length: 64 }).notNull(),
+  attempts: integer('attempts').notNull().default(0),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  consumedAt: timestamp('consumed_at', { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+export const orderLookupSessions = pgTable('order_lookup_sessions', {
+  id: id(),
+  email: varchar('email', { length: 254 }).notNull(),
+  tokenHash: varchar('token_hash', { length: 64 }).notNull().unique(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
 export const contactMessages = pgTable('contact_messages', {
   id: id(),
   name: text('name').notNull(),

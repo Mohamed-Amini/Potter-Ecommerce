@@ -138,6 +138,32 @@ export const revokeOrderAccessResponseSchema = z.object({
 });
 export type RevokeOrderAccessResponse = z.infer<typeof revokeOrderAccessResponseSchema>;
 
+export const requestOrderLookupCodeSchema = z.object({
+  email: emailSchema,
+  language: languageSchema.optional(),
+});
+export type RequestOrderLookupCodePayload = z.infer<typeof requestOrderLookupCodeSchema>;
+
+export const requestOrderLookupCodeResponseSchema = z.object({
+  message: z.string(),
+});
+export type RequestOrderLookupCodeResponse = z.infer<typeof requestOrderLookupCodeResponseSchema>;
+
+export const verifyOrderLookupCodeSchema = z.object({
+  email: emailSchema,
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'Enter the 6-digit verification code'),
+});
+export type VerifyOrderLookupCodePayload = z.infer<typeof verifyOrderLookupCodeSchema>;
+
+export const orderLookupSessionSchema = z.object({
+  sessionToken: z.string().min(32),
+  expiresAt: z.iso.datetime(),
+});
+export type OrderLookupSession = z.infer<typeof orderLookupSessionSchema>;
+
 export const adminOrderSchema = orderRequestSchema.extend({
   paidAt: z.iso.datetime().nullable(),
   preparingAt: z.iso.datetime().nullable(),
