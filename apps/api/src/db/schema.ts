@@ -98,6 +98,17 @@ export const orderRequestItems = pgTable('order_request_items', {
   quantity: integer('quantity').notNull().default(1),
 });
 
+export const orderAccessTokens = pgTable('order_access_tokens', {
+  id: id(),
+  orderRequestId: uuid('order_request_id')
+    .notNull()
+    .references(() => orderRequests.id, { onDelete: 'cascade' }),
+  tokenHash: varchar('token_hash', { length: 64 }).notNull().unique(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
 export const contactMessages = pgTable('contact_messages', {
   id: id(),
   name: text('name').notNull(),
