@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   integer,
   pgEnum,
@@ -47,6 +48,27 @@ export const orderStatus = pgEnum('order_status', [
 
 export const orderLanguage = pgEnum('order_language', ['en', 'ru']);
 
+export const pickupSlots = pgTable(
+  'pickup_slots',
+  {
+    id: id(),
+    startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+    endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
+    capacity: integer('capacity').notNull(),
+    reservedCount: integer('reserved_count').notNull().default(0),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check('pickup_slots_end_after_start', sql`${table.endsAt} > ${table.startsAt}`),
+    check('pickup_slots_capacity_positive', sql`${table.capacity} > 0`),
+    check(
+      'pickup_slots_reserved_within_capacity',
+      sql`${table.reservedCount} >= 0 and ${table.reservedCount} <= ${table.capacity}`,
+    ),
+  ],
+);
+
 export const orderRequests = pgTable(
   'order_requests',
   {
@@ -59,6 +81,7 @@ export const orderRequests = pgTable(
     customerTelegram: varchar('customer_telegram', { length: 32 }),
     note: text('note'),
     pickupTime: varchar('pickup_time', { length: 120 }),
+    pickupSlotId: uuid('pickup_slot_id').references(() => pickupSlots.id),
     language: orderLanguage('language').notNull().default('ru'),
     itemsTotalMinor: integer('items_total_minor').notNull(),
     agreedTotalMinor: integer('agreed_total_minor'),
