@@ -1,9 +1,14 @@
 import { DEFAULT_LANGUAGE, type CreateOrderRequestPayload, type ProductId } from '@pottery/shared';
 import { db } from '../../db/client';
-import { orderRequestItems, orderRequests, products } from '../../db/schema';
+import { orderAccessTokens, orderRequestItems, orderRequests, products } from '../../db/schema';
 import { and, eq, inArray, sql, gte } from 'drizzle-orm';
 import { OutOfStockError, type Issue, NotFoundError } from '../../errors';
 import { isUniqueViolation } from '../../utils/pg-errors';
+import {
+  defaultAccessTokenExpiry,
+  generateAccessToken,
+  hashAccessToken,
+} from './order-access.service';
 import { generateOrderCode } from './order-code';
 
 const MAX_CODE_ATTEMPTS = 3;
@@ -95,7 +100,16 @@ export async function createOrderRequest(
             ]);
           }
         }
-        return { order, lines };
+
+        const accessToken = generateAccessToken();
+        const accessTokenExpiresAt = defaultAccessTokenExpiry();
+        await tx.insert(orderAccessTokens).values({
+          orderRequestId: order.id,
+          tokenHash: hashAccessToken(accessToken),
+          expiresAt: accessTokenExpiresAt,
+        });
+
+        return { order, lines, accessToken, accessTokenExpiresAt };
       });
     } catch (error) {
       const codeWasTaken =
