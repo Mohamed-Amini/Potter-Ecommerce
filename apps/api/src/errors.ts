@@ -42,3 +42,17 @@ export class OutOfStockError extends AppError {
     super(`Some items are no longer available in that quantity.`, options);
   }
 }
+
+export class ValidationError extends AppError {
+  override readonly name = 'ValidationError';
+  readonly code = 'VALIDATION_FAILED' as const;
+  readonly status = 422 as const;
+
+  constructor(
+    override readonly issues: Issue[],
+    message = 'The request is not valid.',
+    options?: ErrorOptions,
+  ) {
+    super(message, options);
+  }
+}

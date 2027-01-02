@@ -4,6 +4,7 @@ const FOREIGN_KEY_VIOLATION = '23503';
 const FIELD_BY_CONSTRAINT: Record<string, string> = {
   products_slug_unique: 'slug',
   categories_slug_unique: 'slug',
+  order_requests_idempotency_key_unique: 'Idempotency-Key',
 };
 
 interface PgError {

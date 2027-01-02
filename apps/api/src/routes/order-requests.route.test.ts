@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test';
+import { eq } from 'drizzle-orm';
 import { app } from '../app';
 import { db } from '../db/client';
 import { categories, orderRequests, products } from '../db/schema';
@@ -7,11 +8,11 @@ import * as telegramService from '../services/telegram/telegram.service';
 let productId: string;
 let sendTelegramSpy: ReturnType<typeof spyOn<typeof telegramService, 'sendTelegramMessage'>>;
 
-function postOrder(payload: Record<string, unknown>) {
+function postOrder(payload: Record<string, unknown>, extraHeaders: Record<string, string> = {}) {
   return app.handle(
     new Request('http://localhost/order-requests', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...extraHeaders },
       body: JSON.stringify(payload),
     }),
   );
@@ -168,5 +169,116 @@ describe('POST /order-requests', () => {
     const body = (await response.json()) as { issues?: { path: string }[] };
     expect(response.status).toBe(422);
     expect(body.issues?.map((issue) => issue.path)).toEqual(['language']);
+  });
+
+  it('returns the original order snapshot on retry, reserves stock once, and alerts studio once', async () => {
+    const payload = {
+      customerName: 'Masha',
+      customerEmail: 'masha@example.com',
+      customerPhone: '+79236546020',
+      items: [{ productId, quantity: 2 }],
+    };
+
+    const first = await postOrder(payload, { 'Idempotency-Key': 'checkout-retry-001' });
+    const firstBody = (await first.json()) as {
+      id: string;
+      orderCode: string;
+      items: { name: string; priceMinor: number; quantity: number }[];
+    };
+    expect(first.status).toBe(201);
+    expect(first.headers.get('idempotency-replayed')).toBeNull();
+
+    await db
+      .update(products)
+      .set({ name: 'Renamed Mug', priceMinor: 999_000 })
+      .where(eq(products.id, productId));
+
+    const second = await postOrder(payload, { 'Idempotency-Key': 'checkout-retry-001' });
+    const secondBody = (await second.json()) as {
+      id: string;
+      orderCode: string;
+      items: { name: string; priceMinor: number; quantity: number }[];
+    };
+    expect(second.status).toBe(200);
+    expect(second.headers.get('idempotency-replayed')).toBe('true');
+    expect(secondBody).toEqual(firstBody);
+    expect(secondBody.items[0]?.name).toBe('Speckled Mug');
+    expect(secondBody.items[0]?.priceMinor).toBe(240_000);
+    expect(sendTelegramSpy).toHaveBeenCalledTimes(1);
+
+    const [product] = await db
+      .select({ stockCount: products.stockCount })
+      .from(products)
+      .where(eq(products.id, productId));
+    expect(product?.stockCount).toBe(3);
+  });
+
+  it('handles simultaneous double submits over HTTP with one order and one studio alert', async () => {
+    const payload = {
+      customerName: 'Masha',
+      customerEmail: 'masha@example.com',
+      customerPhone: '+79236546020',
+      items: [{ productId, quantity: 5 }],
+    };
+
+    const [first, second] = await Promise.all([
+      postOrder(payload, { 'Idempotency-Key': 'checkout-double-001' }),
+      postOrder(payload, { 'Idempotency-Key': 'checkout-double-001' }),
+    ]);
+
+    const firstBody = (await first.json()) as { id: string };
+    const secondBody = (await second.json()) as { id: string };
+    expect([first.status, second.status].sort()).toEqual([200, 201]);
+    expect(firstBody.id).toBe(secondBody.id);
+    expect(sendTelegramSpy).toHaveBeenCalledTimes(1);
+
+    const [product] = await db
+      .select({ stockCount: products.stockCount })
+      .from(products)
+      .where(eq(products.id, productId));
+    expect(product?.stockCount).toBe(0);
+  });
+
+  it('answers 409 when Idempotency-Key is reused with a different payload', async () => {
+    const first = await postOrder(
+      {
+        customerName: 'Masha',
+        customerEmail: 'masha@example.com',
+        customerPhone: '+79236546020',
+        items: [{ productId, quantity: 1 }],
+      },
+      { 'Idempotency-Key': 'checkout-conflict-001' },
+    );
+    expect(first.status).toBe(201);
+
+    const second = await postOrder(
+      {
+        customerName: 'Masha',
+        customerEmail: 'masha@example.com',
+        customerPhone: '+79236546020',
+        items: [{ productId, quantity: 2 }],
+      },
+      { 'Idempotency-Key': 'checkout-conflict-001' },
+    );
+    const body = (await second.json()) as { code: string; field?: string };
+    expect(second.status).toBe(409);
+    expect(body.code).toBe('CONFLICT');
+    expect(body.field).toBe('Idempotency-Key');
+    expect(sendTelegramSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('answers 422 when Idempotency-Key header is blank or invalid', async () => {
+    const response = await postOrder(
+      {
+        customerName: 'Masha',
+        customerEmail: 'masha@example.com',
+        customerPhone: '+79236546020',
+        items: [{ productId, quantity: 1 }],
+      },
+      { 'Idempotency-Key': 'invalid key with spaces' },
+    );
+
+    expect(response.status).toBe(422);
+    expect(sendTelegramSpy).toHaveBeenCalledTimes(0);
   });
 });

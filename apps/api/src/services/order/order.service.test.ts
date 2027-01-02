@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { productIdSchema, type CreateOrderRequestPayload } from '@pottery/shared';
 import { db } from '../../db/client';
 import { categories, orderRequestItems, orderRequests, products } from '../../db/schema';
-import { NotFoundError, OutOfStockError } from '../../errors';
+import { ConflictError, NotFoundError, OutOfStockError, ValidationError } from '../../errors';
 import { createOrderRequest } from './order.service';
 
 // ── Test data helpers ─────────────────────────────────────────────────────────
@@ -189,13 +189,11 @@ describe('createOrderRequest', () => {
 
     it('tries again with a new code and saves the order', async () => {
       const mug = await addProduct('mug', 160_000, 4);
-      await createOrderRequest(basket([mug.id, 1]), codesInOrder('ABCDEF'));
+      await createOrderRequest(basket([mug.id, 1]), { generateCode: codesInOrder('ABCDEF') });
 
-      // The second order's first code is the one already taken; its second is free.
-      const { order } = await createOrderRequest(
-        basket([mug.id, 1]),
-        codesInOrder('ABCDEF', 'GHJKMN'),
-      );
+      const { order } = await createOrderRequest(basket([mug.id, 1]), {
+        generateCode: codesInOrder('ABCDEF', 'GHJKMN'),
+      });
 
       expect(order.orderCode).toBe('GHJKMN');
       expect(await countOrders()).toBe(2);
@@ -204,10 +202,11 @@ describe('createOrderRequest', () => {
 
     it('gives up after 3 attempts and leaves nothing behind', async () => {
       const mug = await addProduct('mug', 160_000, 4);
-      await createOrderRequest(basket([mug.id, 1]), codesInOrder('ABCDEF'));
+      await createOrderRequest(basket([mug.id, 1]), { generateCode: codesInOrder('ABCDEF') });
 
-      // Every attempt returns the taken code.
-      const error = await failureOf(createOrderRequest(basket([mug.id, 1]), () => 'ABCDEF'));
+      const error = await failureOf(
+        createOrderRequest(basket([mug.id, 1]), { generateCode: () => 'ABCDEF' }),
+      );
 
       expect(error).toBeInstanceOf(Error);
       expect(await countOrders()).toBe(1);
@@ -264,5 +263,77 @@ describe('createOrderRequest under concurrent orders', () => {
     expect(results.filter((result) => result.status === 'rejected')).toEqual([]);
     expect(await stockOf(mug.id)).toBe(980);
     expect(await stockOf(vase.id)).toBe(980);
+  });
+});
+
+describe('createOrderRequest retries and total limits', () => {
+  it('replays the original order on sequential retry even after the last piece is sold out', async () => {
+    const vase = await addProduct('vase', 620_000, 1);
+
+    const first = await createOrderRequest(basket([vase.id, 1]), {
+      idempotencyKey: 'retry-seq-1',
+    });
+    const second = await createOrderRequest(basket([vase.id, 1]), {
+      idempotencyKey: 'retry-seq-1',
+    });
+
+    expect(first.replayed).toBe(false);
+    expect(second.replayed).toBe(true);
+    expect(second.order.id).toBe(first.order.id);
+    expect(second.order.orderCode).toBe(first.order.orderCode);
+    expect(await stockOf(vase.id)).toBe(0);
+    expect(await countOrders()).toBe(1);
+  });
+
+  it('deduplicates simultaneous double submits on the last piece and reserves stock once', async () => {
+    const vase = await addProduct('vase', 620_000, 1);
+
+    const [first, second] = await Promise.all([
+      createOrderRequest(basket([vase.id, 1]), { idempotencyKey: 'retry-race-1' }),
+      createOrderRequest(basket([vase.id, 1]), { idempotencyKey: 'retry-race-1' }),
+    ]);
+
+    expect(first.order.id).toBe(second.order.id);
+    expect([first.replayed, second.replayed].sort()).toEqual([false, true]);
+    expect(await stockOf(vase.id)).toBe(0);
+    expect(await countOrders()).toBe(1);
+  });
+
+  it('rejects reusing an idempotency key with a different payload', async () => {
+    const mug = await addProduct('mug', 160_000, 4);
+
+    await createOrderRequest(basket([mug.id, 1]), { idempotencyKey: 'retry-diff-1' });
+    const error = await failureOf(
+      createOrderRequest(basket([mug.id, 2]), { idempotencyKey: 'retry-diff-1' }),
+    );
+
+    expect(error).toBeInstanceOf(ConflictError);
+    expect(error).toMatchObject({ field: 'Idempotency-Key' });
+    expect(await stockOf(mug.id)).toBe(3);
+    expect(await countOrders()).toBe(1);
+  });
+
+  it('stores totals above PG integer max in bigint without overflow', async () => {
+    const sculpture = await addProduct('sculpture', 1_500_000_000, 3);
+
+    const { order } = await createOrderRequest(basket([sculpture.id, 2]));
+
+    expect(order.itemsTotalMinor).toBe(3_000_000_000);
+    expect(await stockOf(sculpture.id)).toBe(1);
+  });
+
+  it('rejects an order whose total exceeds the configured storage limit', async () => {
+    const mug = await addProduct('mug', 160_000, 4);
+
+    const error = await failureOf(
+      createOrderRequest(basket([mug.id, 2]), { maxTotalMinor: 300_000 }),
+    );
+
+    expect(error).toBeInstanceOf(ValidationError);
+    expect(error).toMatchObject({
+      issues: [{ path: 'items', message: 'Order total exceeds the maximum supported amount.' }],
+    });
+    expect(await countOrders()).toBe(0);
+    expect(await stockOf(mug.id)).toBe(4);
   });
 });
