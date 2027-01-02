@@ -29,7 +29,7 @@ export const emailSchema = z
 export const pickupTimeSchema = z
   .string()
   .trim()
-  .max(120)
+  .max(500)
   .transform((value) => value.replace(/\s+/g, ' '))
   .pipe(z.string().min(1, 'Enter a pickup time').max(120));
 
@@ -78,7 +78,7 @@ export const orderRequestSchema = z.object({
   customerPhone: phoneNumberSchema,
   customerTelegram: telegramHandleSchema.nullable(),
   note: z.string().nullable(),
-  pickupTime: pickupTimeSchema.nullable(),
+  pickupTime: z.string().nullable(),
   language: languageSchema,
   itemsTotalMinor: z.number().int().nonnegative(),
   agreedTotalMinor: z.number().int().nonnegative().nullable(),

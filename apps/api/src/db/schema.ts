@@ -74,7 +74,7 @@ export const orderRequests = pgTable(
   (table) => [
     check(
       'order_requests_pickup_time_not_blank',
-      sql`${table.pickupTime} is null or btrim(${table.pickupTime}) <> ''`,
+      sql`${table.pickupTime} is null or ${table.pickupTime} ~ '\\S'`,
     ),
   ],
 );

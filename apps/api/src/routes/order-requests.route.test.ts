@@ -87,6 +87,35 @@ describe('POST /order-requests', () => {
     expect(telegramText).not.toContain('<b>Самовывоз:</b>');
   });
 
+  it('accepts pickupTime that exceeds 120 raw characters before collapsing whitespace', async () => {
+    const response = await postOrder({
+      customerName: 'Masha',
+      customerEmail: 'masha@example.com',
+      customerPhone: '+79236546020',
+      pickupTime: `Sat${' '.repeat(130)}12:00`,
+      items: [{ productId, quantity: 1 }],
+    });
+
+    const body = (await response.json()) as { pickupTime: string | null };
+    expect(response.status).toBe(201);
+    expect(body.pickupTime).toBe('Sat 12:00');
+  });
+
+  it('answers 422 when pickupTime or language is explicitly null', async () => {
+    const response = await postOrder({
+      customerName: 'Masha',
+      customerEmail: 'masha@example.com',
+      customerPhone: '+79236546020',
+      pickupTime: null,
+      language: null,
+      items: [{ productId, quantity: 1 }],
+    });
+
+    const body = (await response.json()) as { issues?: { path: string }[] };
+    expect(response.status).toBe(422);
+    expect(body.issues?.map((issue) => issue.path)).toEqual(['pickupTime', 'language']);
+  });
+
   it('answers 422 when the email is longer than its column', async () => {
     const response = await postOrder({
       customerName: 'Masha',

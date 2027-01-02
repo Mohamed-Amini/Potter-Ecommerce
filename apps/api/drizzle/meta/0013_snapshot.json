@@ -326,7 +326,7 @@
       "checkConstraints": {
         "order_requests_pickup_time_not_blank": {
           "name": "order_requests_pickup_time_not_blank",
-          "value": "\"order_requests\".\"pickup_time\" is null or btrim(\"order_requests\".\"pickup_time\") <> ''"
+          "value": "\"order_requests\".\"pickup_time\" is null or \"order_requests\".\"pickup_time\" ~ '\\S'"
         }
       },
       "isRLSEnabled": false
