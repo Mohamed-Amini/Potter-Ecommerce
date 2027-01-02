@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   check,
   integer,
   pgEnum,
@@ -60,8 +61,10 @@ export const orderRequests = pgTable(
     note: text('note'),
     pickupTime: varchar('pickup_time', { length: 120 }),
     language: orderLanguage('language').notNull().default('ru'),
-    itemsTotalMinor: integer('items_total_minor').notNull(),
-    agreedTotalMinor: integer('agreed_total_minor'),
+    idempotencyKey: varchar('idempotency_key', { length: 128 }).unique(),
+    idempotencyRequestHash: varchar('idempotency_request_hash', { length: 64 }),
+    itemsTotalMinor: bigint('items_total_minor', { mode: 'number' }).notNull(),
+    agreedTotalMinor: bigint('agreed_total_minor', { mode: 'number' }),
     status: orderStatus('status').notNull().default('awaiting_payment'),
     paidAt: timestamp('paid_at', { withTimezone: true }),
     expiredAt: timestamp('expired_at', { withTimezone: true }),
@@ -75,6 +78,14 @@ export const orderRequests = pgTable(
     check(
       'order_requests_pickup_time_not_blank',
       sql`${table.pickupTime} is null or ${table.pickupTime} ~ '\\S'`,
+    ),
+    check(
+      'order_requests_idempotency_pair',
+      sql`(${table.idempotencyKey} is null) = (${table.idempotencyRequestHash} is null)`,
+    ),
+    check(
+      'order_requests_idempotency_key_not_blank',
+      sql`${table.idempotencyKey} is null or ${table.idempotencyKey} ~ '\\S'`,
     ),
   ],
 );
