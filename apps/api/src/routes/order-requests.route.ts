@@ -1,22 +1,24 @@
 import { Elysia } from 'elysia';
+import { z } from 'zod';
 import {
   apiErrorSchema,
   createOrderRequestSchema,
+  idempotencyKeySchema,
   orderRequestSchema,
   type OrderRequest,
 } from '@pottery/shared';
-import type { orderRequests, products } from '../db/schema';
-import { createOrderRequest } from '../services/order/order.service';
+import type { orderRequests } from '../db/schema';
+import { createOrderRequest, type OrderLineSnapshot } from '../services/order/order.service';
 import { sendTelegramMessage } from '../services/telegram/telegram.service';
 import { formatOrderMessage } from '../services/telegram/order-message';
 
 type SavedOrder = typeof orderRequests.$inferSelect;
-interface SavedLine {
-  product: typeof products.$inferSelect;
-  quantity: number;
-}
 
-function toOrderRequestResponse(order: SavedOrder, lines: SavedLine[]): OrderRequest {
+const orderRequestHeadersSchema = z.object({
+  'idempotency-key': idempotencyKeySchema.optional(),
+});
+
+function toOrderRequestResponse(order: SavedOrder, lines: OrderLineSnapshot[]): OrderRequest {
   return orderRequestSchema.parse({
     id: order.id,
     orderCode: order.orderCode,
@@ -43,19 +45,28 @@ function toOrderRequestResponse(order: SavedOrder, lines: SavedLine[]): OrderReq
 
 export const orderRequestRoute = new Elysia({ prefix: '/order-requests' }).post(
   '/',
-  async ({ body, status }) => {
-    const { order, lines } = await createOrderRequest(body);
-    sendTelegramMessage(formatOrderMessage(order, lines)).catch((error: unknown) => {
-      console.error('Telegram notification failed', error);
+  async ({ body, headers, set, status }) => {
+    const { order, lines, replayed } = await createOrderRequest(body, {
+      idempotencyKey: headers['idempotency-key'],
     });
-    return status(201, toOrderRequestResponse(order, lines));
+    if (!replayed) {
+      sendTelegramMessage(formatOrderMessage(order, lines)).catch((error: unknown) => {
+        console.error('Telegram notification failed', error);
+      });
+      return status(201, toOrderRequestResponse(order, lines));
+    }
+    set.headers['idempotency-replayed'] = 'true';
+    return status(200, toOrderRequestResponse(order, lines));
   },
   {
+    headers: orderRequestHeadersSchema,
     body: createOrderRequestSchema,
     response: {
+      200: orderRequestSchema,
       201: orderRequestSchema,
       404: apiErrorSchema,
       409: apiErrorSchema,
+      422: apiErrorSchema,
     },
   },
 );
