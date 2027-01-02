@@ -90,6 +90,8 @@ describe('createOrderRequest', () => {
     expect(order.itemsTotalMinor).toBe(940_000);
     expect(order.referenceNumber).toBeGreaterThan(0);
     expect(order.customerEmail).toBe('masha@example.com');
+    expect(order.pickupTime).toBeNull();
+    expect(order.language).toBe('ru');
 
     // The two mug lines became one line with quantity 2.
     expect(lines).toHaveLength(2);
@@ -106,6 +108,31 @@ describe('createOrderRequest', () => {
 
     expect(await stockOf(mug.id)).toBe(2);
     expect(await stockOf(vase.id)).toBe(0);
+  });
+
+  it('saves pickupTime and language when provided', async () => {
+    const mug = await addProduct('mug', 160_000, 4);
+
+    const { order } = await createOrderRequest({
+      ...basket([mug.id, 1]),
+      pickupTime: 'Sat, 16 Jan · 12:00–13:00',
+      language: 'en',
+    });
+
+    expect(order.pickupTime).toBe('Sat, 16 Jan · 12:00–13:00');
+    expect(order.language).toBe('en');
+
+    const [savedOrder] = await db
+      .select({
+        pickupTime: orderRequests.pickupTime,
+        language: orderRequests.language,
+      })
+      .from(orderRequests)
+      .where(eq(orderRequests.id, order.id));
+    expect(savedOrder).toEqual({
+      pickupTime: 'Sat, 16 Jan · 12:00–13:00',
+      language: 'en',
+    });
   });
 
   it('rejects a basket with too little stock, lists every problem, and saves nothing', async () => {

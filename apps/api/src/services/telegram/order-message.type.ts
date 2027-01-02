@@ -8,7 +8,10 @@ export type OrderForTgMessage = Pick<
   | 'customerEmail'
   | 'itemsTotalMinor'
   | 'customerName'
+  | 'pickupTime'
+  | 'language'
 >;
+
 export interface LineForTgMessage {
   product: Pick<typeof products.$inferSelect, 'name' | 'priceMinor'>;
   quantity: number;
