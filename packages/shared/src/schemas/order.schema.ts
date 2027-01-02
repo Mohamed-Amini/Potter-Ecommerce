@@ -33,6 +33,18 @@ export const pickupTimeSchema = z
   .transform((value) => value.replace(/\s+/g, ' '))
   .pipe(z.string().min(1, 'Enter a pickup time').max(120));
 
+export const MAX_ORDER_TOTAL_MINOR = Number.MAX_SAFE_INTEGER;
+
+export const idempotencyKeySchema = z
+  .string()
+  .trim()
+  .min(1, 'Idempotency-Key must not be empty')
+  .max(128, 'Idempotency-Key must be at most 128 characters')
+  .regex(
+    /^[\x21-\x7E]+$/,
+    'Idempotency-Key must contain only printable non-whitespace ASCII characters',
+  );
+
 export const orderLineInputSchema = z.object({
   productId: productIdSchema,
   quantity: z.number().int().positive().max(99),
@@ -80,8 +92,8 @@ export const orderRequestSchema = z.object({
   note: z.string().nullable(),
   pickupTime: z.string().nullable(),
   language: languageSchema,
-  itemsTotalMinor: z.number().int().nonnegative(),
-  agreedTotalMinor: z.number().int().nonnegative().nullable(),
+  itemsTotalMinor: z.number().int().nonnegative().max(MAX_ORDER_TOTAL_MINOR),
+  agreedTotalMinor: z.number().int().nonnegative().max(MAX_ORDER_TOTAL_MINOR).nullable(),
   status: orderStatusSchema,
   items: z.array(orderLineSchema).min(1),
   createdAt: z.iso.datetime(),
