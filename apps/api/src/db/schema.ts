@@ -92,10 +92,16 @@ export const orderRequestItems = pgTable('order_request_items', {
   quantity: integer('quantity').notNull().default(1),
 });
 
+export const contactKind = pgEnum('contact_kind', ['general', 'custom_order']);
+
 export const contactMessages = pgTable('contact_messages', {
   id: id(),
-  name: text('name').notNull(),
+  name: varchar('name', { length: 100 }).notNull(),
   email: varchar('email', { length: 254 }).notNull(),
+  phone: varchar('phone', { length: 16 }),
+  telegram: varchar('telegram', { length: 32 }),
+  kind: contactKind('kind').notNull().default('general'),
+  language: orderLanguage('language').notNull().default('ru'),
   message: text('message').notNull(),
   createdAt: createdAt(),
 });

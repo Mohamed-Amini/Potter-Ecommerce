@@ -42,3 +42,15 @@ export class OutOfStockError extends AppError {
     super(`Some items are no longer available in that quantity.`, options);
   }
 }
+
+export class RateLimitedError extends AppError {
+  override readonly name = 'RateLimitedError';
+  readonly code = 'RATE_LIMITED' as const;
+  readonly status = 429 as const;
+  readonly retryAfterSeconds: number;
+
+  constructor(retryAfterSeconds: number, options?: ErrorOptions) {
+    super(`Too many requests. Please try again in ${String(retryAfterSeconds)} seconds.`, options);
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}

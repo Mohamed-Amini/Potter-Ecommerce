@@ -1,5 +1,5 @@
 import { Elysia } from 'elysia';
-import { AppError } from '../errors';
+import { AppError, RateLimitedError } from '../errors';
 import { conflictingField, isForeignKeyViolation, isUniqueViolation } from '../utils/pg-errors';
 import type { ApiError } from '@pottery/shared';
 
@@ -8,6 +8,9 @@ export const errorHandler = new Elysia({ name: 'error-handler' }).onError(
   ({ code, error, set }) => {
     if (error instanceof AppError) {
       set.status = error.status;
+      if (error instanceof RateLimitedError) {
+        set.headers['retry-after'] = String(error.retryAfterSeconds);
+      }
       return {
         code: error.code,
         message: error.message,
