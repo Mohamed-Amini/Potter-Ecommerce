@@ -7,6 +7,7 @@ const envSchema = z.object({
   DATABASE_URL: z.url(),
   TELEGRAM_BOT_TOKEN: z.string().nonempty(),
   TELEGRAM_CHAT_ID: z.string().regex(/^-?\d+$/, 'Must be a Telegram chat id, e.g. 123456789'),
+  STUDIO_API_TOKEN: z.string().min(16, 'Must be at least 16 characters'),
 });
 
 function loadEnv(raw: NodeJS.ProcessEnv): z.infer<typeof envSchema> {
