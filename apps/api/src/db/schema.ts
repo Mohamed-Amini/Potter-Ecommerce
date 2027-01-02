@@ -60,6 +60,8 @@ export const orderRequests = pgTable(
     customerEmail: varchar('customer_email', { length: 254 }).notNull(),
     customerPhone: varchar('customer_phone', { length: 16 }).notNull(),
     customerTelegram: varchar('customer_telegram', { length: 32 }),
+    customerTelegramChatId: varchar('customer_telegram_chat_id', { length: 64 }),
+    telegramLinkedAt: timestamp('telegram_linked_at', { withTimezone: true }),
     note: text('note'),
     pickupTime: varchar('pickup_time', { length: 120 }),
     language: orderLanguage('language').notNull().default('ru'),
@@ -106,6 +108,18 @@ export const orderAccessTokens = pgTable('order_access_tokens', {
   tokenHash: varchar('token_hash', { length: 64 }).notNull().unique(),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+export const orderTelegramLinks = pgTable('order_telegram_links', {
+  id: id(),
+  orderRequestId: uuid('order_request_id')
+    .notNull()
+    .references(() => orderRequests.id, { onDelete: 'cascade' }),
+  tokenHash: varchar('token_hash', { length: 64 }).notNull().unique(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  consumedAt: timestamp('consumed_at', { withTimezone: true }),
+  consumedByChatId: varchar('consumed_by_chat_id', { length: 64 }),
   createdAt: createdAt(),
 });
 
