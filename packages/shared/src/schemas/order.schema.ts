@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { phoneNumberSchema } from './contact.schema';
+import { languageSchema } from './language.schema';
 import { productIdSchema } from './product.schema';
+
 export const orderRequestIdSchema = z.uuid().brand<'OrderRequestId'>();
 export type OrderRequestId = z.infer<typeof orderRequestIdSchema>;
 
@@ -24,6 +26,13 @@ export const emailSchema = z
   .transform((value) => value.toLowerCase())
   .pipe(z.email('Enter a valid email address'));
 
+export const pickupTimeSchema = z
+  .string()
+  .trim()
+  .max(120)
+  .transform((value) => value.replace(/\s+/g, ' '))
+  .pipe(z.string().min(1, 'Enter a pickup time').max(120));
+
 export const orderLineInputSchema = z.object({
   productId: productIdSchema,
   quantity: z.number().int().positive().max(99),
@@ -36,6 +45,8 @@ export const createOrderRequestSchema = z.object({
   customerPhone: phoneNumberSchema,
   customerTelegram: telegramHandleSchema.optional(),
   note: z.string().trim().max(1000).optional(),
+  pickupTime: pickupTimeSchema.optional(),
+  language: languageSchema.optional(),
   items: z.array(orderLineInputSchema).min(1).max(50),
 });
 export type CreateOrderRequestPayload = z.infer<typeof createOrderRequestSchema>;
@@ -67,6 +78,8 @@ export const orderRequestSchema = z.object({
   customerPhone: phoneNumberSchema,
   customerTelegram: telegramHandleSchema.nullable(),
   note: z.string().nullable(),
+  pickupTime: pickupTimeSchema.nullable(),
+  language: languageSchema,
   itemsTotalMinor: z.number().int().nonnegative(),
   agreedTotalMinor: z.number().int().nonnegative().nullable(),
   status: orderStatusSchema,
