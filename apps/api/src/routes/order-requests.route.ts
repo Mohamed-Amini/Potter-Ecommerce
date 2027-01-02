@@ -2,8 +2,8 @@ import { Elysia } from 'elysia';
 import {
   apiErrorSchema,
   createOrderRequestSchema,
-  orderRequestSchema,
-  type OrderRequest,
+  createOrderResponseSchema,
+  type CreateOrderResponse,
 } from '@pottery/shared';
 import type { orderRequests, products } from '../db/schema';
 import { createOrderRequest } from '../services/order/order.service';
@@ -16,8 +16,13 @@ interface SavedLine {
   quantity: number;
 }
 
-function toOrderRequestResponse(order: SavedOrder, lines: SavedLine[]): OrderRequest {
-  return orderRequestSchema.parse({
+function toCreateOrderResponse(
+  order: SavedOrder,
+  lines: SavedLine[],
+  accessToken: string,
+  accessTokenExpiresAt: Date,
+): CreateOrderResponse {
+  return createOrderResponseSchema.parse({
     id: order.id,
     orderCode: order.orderCode,
     referenceNumber: order.referenceNumber,
@@ -38,22 +43,25 @@ function toOrderRequestResponse(order: SavedOrder, lines: SavedLine[]): OrderReq
       quantity,
     })),
     createdAt: order.createdAt.toISOString(),
+    accessToken,
+    accessTokenExpiresAt: accessTokenExpiresAt.toISOString(),
   });
 }
 
 export const orderRequestRoute = new Elysia({ prefix: '/order-requests' }).post(
   '/',
-  async ({ body, status }) => {
-    const { order, lines } = await createOrderRequest(body);
+  async ({ body, set, status }) => {
+    const { order, lines, accessToken, accessTokenExpiresAt } = await createOrderRequest(body);
     sendTelegramMessage(formatOrderMessage(order, lines)).catch((error: unknown) => {
       console.error('Telegram notification failed', error);
     });
-    return status(201, toOrderRequestResponse(order, lines));
+    set.headers['cache-control'] = 'no-store';
+    return status(201, toCreateOrderResponse(order, lines, accessToken, accessTokenExpiresAt));
   },
   {
     body: createOrderRequestSchema,
     response: {
-      201: orderRequestSchema,
+      201: createOrderResponseSchema,
       404: apiErrorSchema,
       409: apiErrorSchema,
     },

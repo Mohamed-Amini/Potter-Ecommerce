@@ -7,6 +7,7 @@ import { productsRoutes } from './routes/products.route';
 import { errorHandler } from './plugins/error-handler';
 import { orderRequestRoute } from './routes/order-requests.route';
 import { adminOrdersRoutes } from './routes/admin-orders.route';
+import { myOrderRoutes } from './routes/my-order.route';
 
 export const app = new Elysia()
   .use(errorHandler)
@@ -16,4 +17,5 @@ export const app = new Elysia()
   .use(categoriesRoutes)
   .use(productsRoutes)
   .use(orderRequestRoute)
-  .use(adminOrdersRoutes);
+  .use(adminOrdersRoutes)
+  .use(myOrderRoutes);
